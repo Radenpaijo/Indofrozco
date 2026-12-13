@@ -40,8 +40,9 @@ class StockAdjustmentController extends Controller
             'items.*.alasan' => 'required|string|max:255', // BR-006: Wajib Alasan
         ]);
 
-        DB::transaction(function () use ($request, $inventoryService) {
-            $nomor = 'SA-' . date('Ymd') . '-' . str_pad(StockAdjustment::count() + 1, 4, '0', STR_PAD_LEFT);
+        try {
+            DB::transaction(function () use ($request, $inventoryService) {
+            $nomor = 'SA-' . date('Ymd') . '-' . str_pad((StockAdjustment::lockForUpdate()->count()) + 1, 4, '0', STR_PAD_LEFT);
 
             $adjustment = StockAdjustment::create([
                 'nomor_adjustment' => $nomor,
@@ -59,7 +60,14 @@ class StockAdjustmentController extends Controller
 
                 if ($batchId) {
                     $batch = InventoryBatch::find($batchId);
+                    if (!$batch || $batch->barang_id !== $barang->id) {
+                        throw new \Exception('Batch tidak sesuai dengan barang yang disesuaikan.');
+                    }
                     $stokSistem = $batch ? $batch->stok : 0;
+                    $newStokBatch = (float) $stokSistem + $adjQty;
+                    if ($newStokBatch < 0) {
+                        throw new \Exception("Stock Adjustment menyebabkan stok batch {$batch->batch_number} minus.");
+                    }
                 } else {
                     $stokSistem = $barang->stok;
                 }
@@ -88,7 +96,10 @@ class StockAdjustmentController extends Controller
                     $adjustment->id
                 );
             }
-        });
+            });
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal memproses stock adjustment: ' . $e->getMessage());
+        }
 
         return redirect()->route('stock-adjustments.index')->with('success', 'Stock Adjustment berhasil diposting dan stok telah diperbarui.');
     }

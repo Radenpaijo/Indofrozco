@@ -61,6 +61,12 @@ class StockOpnameController extends Controller
                 
                 if ($batchId) {
                     $batch = InventoryBatch::find($batchId);
+                    if (!$batch || $batch->barang_id !== $barang->id) {
+                        throw new \Exception('Batch tidak sesuai dengan barang yang di-opname.');
+                    }
+                    if (!empty($item['location_id']) && (int) $batch->location_id !== (int) $item['location_id']) {
+                        throw new \Exception('Lokasi opname tidak sesuai dengan lokasi batch.');
+                    }
                     $stokSistem = $batch ? $batch->stok : 0;
                 } else {
                     $stokSistem = $barang->stok;

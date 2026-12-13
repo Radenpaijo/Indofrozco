@@ -61,6 +61,7 @@ class PermintaanPembelianController extends Controller
             // Generate No PR: PR-YYYYMMDD-XXXX
             $datePrefix = 'PR-' . date('Ymd');
             $lastPR = PermintaanPembelian::where('no_pr', 'like', "{$datePrefix}%")
+                ->lockForUpdate()
                 ->orderBy('no_pr', 'desc')
                 ->first();
 

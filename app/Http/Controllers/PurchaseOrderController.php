@@ -77,9 +77,38 @@ class PurchaseOrderController extends Controller
         try {
             DB::beginTransaction();
 
+            if ($request->filled('pp_id')) {
+                $pr = PermintaanPembelian::with('details')->lockForUpdate()->findOrFail($request->pp_id);
+                if ($pr->status !== 'pending') {
+                    throw new Exception('Permintaan pembelian tidak dalam status pending.');
+                }
+
+                $requestedByBarang = collect($request->items)
+                    ->groupBy('barang_id')
+                    ->map(fn ($items) => (int) $items->sum('jumlah'));
+
+                foreach ($requestedByBarang as $barangId => $requestedQty) {
+                    $detail = $pr->details->firstWhere('barang_id', (int) $barangId);
+                    if (!$detail) {
+                        throw new Exception('PO tidak boleh memuat barang yang tidak ada dalam PR.');
+                    }
+
+                    $alreadyOrdered = (int) PurchaseOrderDetail::whereHas('purchaseOrder', function ($query) use ($pr) {
+                        $query->where('pp_id', $pr->id)
+                            ->whereIn('status', ['dikirim', 'diterima_sebagian', 'selesai']);
+                    })->where('barang_id', $barangId)->sum('jumlah');
+
+                    $remaining = (int) $detail->jumlah - $alreadyOrdered;
+                    if ($requestedQty > $remaining) {
+                        throw new Exception("Jumlah PO melebihi sisa permintaan PR untuk barang {$detail->barang->nama_barang}: sisa {$remaining}, diminta {$requestedQty}.");
+                    }
+                }
+            }
+
             // Generate No PO: PO-YYYYMMDD-XXXX
             $datePrefix = 'PO-' . date('Ymd');
             $lastPO = PurchaseOrder::where('no_po', 'like', "{$datePrefix}%")
+                ->lockForUpdate()
                 ->orderBy('no_po', 'desc')
                 ->first();
 
@@ -170,6 +199,10 @@ class PurchaseOrderController extends Controller
     {
         if (!in_array($po->status, ['dikirim', 'diterima_sebagian'])) {
             return back()->with('error', 'PO ini tidak bisa dibatalkan.');
+        }
+
+        if ($po->barangMasuks()->exists()) {
+            return back()->with('error', 'PO tidak bisa dibatalkan karena sudah memiliki penerimaan barang.');
         }
 
         try {

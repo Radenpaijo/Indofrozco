@@ -68,6 +68,7 @@ class PermintaanBarangController extends Controller
             // Generate No Permintaan: REQ-YYYYMMDD-XXXX
             $datePrefix = 'REQ-' . date('Ymd');
             $lastReq = PermintaanBarang::where('no_permintaan', 'like', "{$datePrefix}%")
+                ->lockForUpdate()
                 ->orderBy('no_permintaan', 'desc')
                 ->first();
 

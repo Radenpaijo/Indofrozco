@@ -41,45 +41,67 @@ class StockMutationController extends Controller
             'items.*.alasan' => 'nullable|string|max:255',
         ]);
 
-        DB::transaction(function () use ($request, $inventoryService) {
-            $nomor = 'MUT-' . date('Ymd') . '-' . str_pad(StockMutation::count() + 1, 4, '0', STR_PAD_LEFT);
+        try {
+            DB::transaction(function () use ($request, $inventoryService) {
+                $nomor = 'MUT-' . date('Ymd') . '-' . str_pad((StockMutation::lockForUpdate()->count()) + 1, 4, '0', STR_PAD_LEFT);
 
-            $mutation = StockMutation::create([
-                'nomor_mutasi' => $nomor,
-                'tanggal' => $request->tanggal,
-                'user_id' => auth()->id(),
-                'status' => 'posted',
-                'catatan' => $request->catatan,
-            ]);
-
-            foreach ($request->items as $item) {
-                $barang = Barang::findOrFail($item['barang_id']);
-                $batchId = $item['batch_id'] ?? null;
-                $qty = (float)$item['jumlah'];
-
-                StockMutationDetail::create([
-                    'stock_mutation_id' => $mutation->id,
-                    'barang_id' => $barang->id,
-                    'batch_id' => $batchId,
-                    'lokasi_asal_id' => $item['lokasi_asal_id'],
-                    'lokasi_tujuan_id' => $item['lokasi_tujuan_id'],
-                    'jumlah' => $qty,
-                    'alasan' => $item['alasan'] ?? null,
+                $mutation = StockMutation::create([
+                    'nomor_mutasi' => $nomor,
+                    'tanggal' => $request->tanggal,
+                    'user_id' => auth()->id(),
+                    'status' => 'posted',
+                    'catatan' => $request->catatan,
                 ]);
 
+                foreach ($request->items as $item) {
+                    $barang = Barang::findOrFail($item['barang_id']);
+                    $batchId = $item['batch_id'] ?? null;
+                    $qty = (float)$item['jumlah'];
+
+                if ($batchId) {
+                    $batch = InventoryBatch::findOrFail($batchId);
+                    if ($batch->barang_id !== $barang->id) {
+                        throw new \Exception('Batch tidak sesuai dengan barang yang dimutasi.');
+                    }
+                    if ((int) $batch->location_id !== (int) $item['lokasi_asal_id']) {
+                        throw new \Exception('Lokasi asal tidak sesuai dengan lokasi batch.');
+                    }
+                } else {
+                    $stockAtSource = (float) InventoryBatch::where('barang_id', $barang->id)
+                        ->where('location_id', $item['lokasi_asal_id'])
+                        ->where('status', 'active')
+                        ->sum('stok');
+                    if ($stockAtSource < $qty) {
+                        throw new \Exception("Stok di lokasi asal tidak mencukupi. Tersedia {$stockAtSource}, diminta {$qty}.");
+                    }
+                }
+
+                    StockMutationDetail::create([
+                        'stock_mutation_id' => $mutation->id,
+                        'barang_id' => $barang->id,
+                        'batch_id' => $batchId,
+                        'lokasi_asal_id' => $item['lokasi_asal_id'],
+                        'lokasi_tujuan_id' => $item['lokasi_tujuan_id'],
+                        'jumlah' => $qty,
+                        'alasan' => $item['alasan'] ?? null,
+                    ]);
+
                 // Eksekusi mutasi perpindahan stok (Total quantity tidak berubah)
-                $inventoryService->recordMutation(
-                    $barang,
-                    $batchId,
-                    (int)$item['lokasi_asal_id'],
-                    (int)$item['lokasi_tujuan_id'],
-                    $qty,
-                    $item['alasan'] ?? null,
-                    auth()->id(),
-                    $mutation->id
-                );
-            }
-        });
+                    $inventoryService->recordMutation(
+                        $barang,
+                        $batchId,
+                        (int)$item['lokasi_asal_id'],
+                        (int)$item['lokasi_tujuan_id'],
+                        $qty,
+                        $item['alasan'] ?? null,
+                        auth()->id(),
+                        $mutation->id
+                    );
+                }
+            });
+        } catch (\Exception $e) {
+            return back()->withInput()->with('error', 'Gagal memproses mutasi stok: ' . $e->getMessage());
+        }
 
         return redirect()->route('stock-mutations.index')->with('success', 'Mutasi stok berhasil diposting.');
     }

@@ -24,7 +24,7 @@ class BarangMasuk extends Model
     ];
 
     protected $casts = [
-        'jumlah' => 'integer',
+        'jumlah' => 'decimal:2',
         'jumlah_pack' => 'integer',
         'tanggal' => 'datetime',
         'tanggal_kadaluarsa' => 'date',

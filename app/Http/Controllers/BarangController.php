@@ -59,7 +59,7 @@ class BarangController extends Controller
         $locations = \App\Models\Location::with('warehouse')->where('status', 'active')->get();
 
         return view('barangs.index', compact('barangs', 'categories', 'units', 'warehouses', 'locations'));
-    }
+    }   
 
     public function create()
     {

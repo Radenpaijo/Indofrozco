@@ -1,162 +1,402 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bukti Pengambilan Digital - {{ $permintaan->no_permintaan }}</title>
+    <title>Bukti Pengeluaran Barang - {{ $permintaan->no_permintaan }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-cropped.png') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        @media print {
-            .no-print {
-                display: none !important;
-            }
+        :root {
+            color-scheme: light;
+            --ink: #18212f;
+            --muted: #697386;
+            --line: #d7dde5;
+            --soft: #f5f7f9;
+            --green: #26734d;
+        }
 
-            body {
-                padding: 0;
-                margin: 0;
-                background: white;
-            }
+        * {
+            box-sizing: border-box;
+        }
 
-            .print-container {
-                border: none !important;
-                box-shadow: none !important;
-                padding: 0 !important;
-            }
+        body {
+            margin: 0;
+            background: #eef1f4;
+            color: var(--ink);
+            font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+            font-size: 12px;
+            line-height: 1.42;
+        }
+
+        .toolbar {
+            width: 210mm;
+            margin: 12mm auto 5mm;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toolbar-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toolbar button {
+            border: 1px solid #bbc3cf;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--ink);
+            padding: 8px 12px;
+            font: 600 12px Arial, Helvetica, sans-serif;
+            cursor: pointer;
+        }
+
+        .toolbar button.primary {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .document {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 12mm;
+            padding: 12mm 14mm 10mm;
+            background: #fff;
+            border: 1px solid #cfd5dd;
+        }
+
+        .document-header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: start;
+            padding-bottom: 7mm;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .company {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .company-logo {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+        }
+
+        .company-name {
+            margin: 0 0 3px;
+            font-size: 17px;
+            line-height: 1.1;
+            letter-spacing: 0;
+        }
+
+        .company-address,
+        .company-label {
+            margin: 0;
+            color: var(--muted);
+            font-size: 9.5px;
+        }
+
+        .document-title {
+            text-align: right;
+        }
+
+        .document-title h2 {
+            margin: 2px 0 5px;
+            font-size: 16px;
+            line-height: 1.15;
+        }
+
+        .document-number {
+            font-family: "IBM Plex Mono", "Courier New", monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 6px;
+            border: 1px solid #9bb9a7;
+            border-radius: 4px;
+            padding: 3px 7px;
+            color: var(--green);
+            background: #edf6f1;
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status.pending {
+            border-color: #cdbb7b;
+            color: #775f17;
+            background: #fbf7e8;
+        }
+
+        .status.rejected {
+            border-color: #d2a1a1;
+            color: #8a3333;
+            background: #faf0f0;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12mm;
+            margin: 7mm 0;
+        }
+
+        .meta-row {
+            display: grid;
+            grid-template-columns: 34mm 1fr;
+            min-height: 19px;
+            border-bottom: 1px dotted #dfe3e8;
+        }
+
+        .meta-label {
+            color: var(--muted);
+        }
+
+        .meta-value {
+            font-weight: 700;
+        }
+
+        .section-title {
+            margin: 0 0 3mm;
+            font-size: 11.5px;
+            text-transform: uppercase;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .item-table {
+            margin-bottom: 7mm;
+            font-size: 10.5px;
+        }
+
+        .item-table th,
+        .item-table td {
+            border: 1px solid var(--line);
+            padding: 7px 6px;
+            vertical-align: top;
+        }
+
+        .item-table th {
+            background: var(--soft);
+            font-size: 9.5px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .item-table th.center,
+        .item-table td.center {
+            text-align: center;
+        }
+
+        .item-table th.right,
+        .item-table td.right {
+            text-align: right;
+        }
+
+        .item-name,
+        .batch-number {
+            font-weight: 700;
+        }
+
+        .item-code,
+        .subtext {
+            color: var(--muted);
+            font-size: 9.5px;
+        }
+
+        .item-code,
+        .batch-number,
+        .quantity,
+        .date {
+            font-family: "IBM Plex Mono", "Courier New", monospace;
+        }
+
+        .stock-ok {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .stock-short {
+            color: #9a3434;
+            font-weight: 700;
+        }
+
+        .approval {
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--ink);
+            padding: 5mm;
+        }
+
+        .approval-title {
+            margin: 0 0 4mm;
+            font-size: 11.5px;
+            text-transform: uppercase;
+        }
+
+        .approval-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8mm;
+        }
+
+        .approval-item {
+            min-height: 22mm;
+            border-right: 1px solid var(--line);
+        }
+
+        .approval-item:last-child {
+            border-right: 0;
+        }
+
+        .approval-label {
+            display: block;
+            margin-bottom: 2mm;
+            color: var(--muted);
+            font-size: 9.5px;
+            text-transform: uppercase;
+        }
+
+        .approval-name {
+            display: block;
+            font-weight: 700;
+        }
+
+        .approval-meta {
+            color: var(--muted);
+            font-size: 9.5px;
+        }
+
+        .signature-note {
+            margin-top: 7mm;
+            color: var(--muted);
+            font-size: 9.5px;
         }
 
         @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 0;
         }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .document {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                border: 0;
+                padding: 12mm 14mm 10mm;
+            }
+        }
+
     </style>
 </head>
+<body>
+    @php
+        $verificationTime = $permintaan->status === 'selesai'
+            ? \Carbon\Carbon::parse($permintaan->barangKeluars->first()?->tanggal ?? $permintaan->updated_at)
+            : null;
+        $verifier = $permintaan->barangKeluars->first()?->user;
+    @endphp
 
-<body class="bg-slate-100 font-sans text-slate-900 p-6 antialiased text-xs">
-
-    <!-- Floating Action Header (No Print) -->
-    <div
-        class="no-print max-w-4xl mx-auto mb-6 flex justify-between items-center bg-white p-4 rounded-2xl shadow border border-slate-200">
-        <div>
-            <span class="text-sm font-bold text-slate-800">Bukti Digital Pengambilan Barang Gudang</span>
-            <p class="text-xs text-slate-500">Dokumen transaksi resmi terverifikasi secara elektronik oleh Sistem WMS
-                INDOFROZ.</p>
-        </div>
-        <div class="flex space-x-3">
-            <button onclick="window.print()"
-                class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition shadow flex items-center">
-                <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                Cetak / Simpan PDF
-            </button>
-            <button onclick="window.close()"
-                class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl">
-                Tutup
-            </button>
+    <div class="toolbar no-print">
+        <div class="toolbar-title">Bukti Pengeluaran Barang Gudang</div>
+        <div class="toolbar-actions">
+            <button type="button" class="primary" onclick="window.print()">Cetak / Simpan PDF</button>
+            <button type="button" onclick="window.close()">Tutup</button>
         </div>
     </div>
 
-    <!-- Main Document Body -->
-    <div class="print-container max-w-4xl mx-auto bg-white p-8 border border-slate-300 text-slate-900">
-
-        <!-- Header Perusahaan & Judul Dokumen -->
-        <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-5">
-            <div class="flex items-center space-x-3">
-                <img src="{{ asset('images/logo-cropped.png') }}" alt="INDOFROZ Logo" class="h-16 w-16 object-contain">
+    <main class="document">
+        <header class="document-header">
+            <div class="company">
+                <img src="{{ asset('images/logo-cropped.png') }}" alt="INDOFROZ" class="company-logo">
                 <div>
-                    <h1 class="text-xl font-black tracking-wider text-slate-900">PT. INDOFROZ PANGAN NUSA</h1>
-                    <p class="text-[11px] text-slate-600 font-semibold">Warehouse Management System - Cold Storage Division</p>
-                    <p class="text-[10px] text-slate-500">Jalan Raya Gragal Rt.5 Rw.2 Dusun Kedungaron, Desa Gajahbendo, Beji, Pasuruan, Jawa Timur 67154</p>
+                    <h1 class="company-name">PT. INDOFROZ PANGAN NUSA</h1>
+                    <p class="company-label">Warehouse Management System - Divisi Cold Storage</p>
+                    <p class="company-address">Jalan Raya Gragal Rt.5 Rw.2, Dusun Kedungaron, Desa Gajahbendo, Beji, Pasuruan, Jawa Timur 67154</p>
                 </div>
             </div>
-            <div class="text-right">
-                <h2 class="text-base font-black tracking-wider text-slate-900 uppercase">BUKTI PENGELUARAN BARANG
-                    DIGITAL</h2>
-                <p class="font-mono text-sm font-bold text-indigo-700 mt-0.5">{{ $permintaan->no_permintaan }}</p>
-                <div class="mt-1">
-                    @if($permintaan->status === 'selesai')
-                        <span
-                            class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            ✓ TERVERIFIKASI DIGITAL (SELESAI)
-                        </span>
-                    @elseif($permintaan->status === 'pending')
-                        <span
-                            class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                            MENUNGGU VERIFIKASI GUDANG
-                        </span>
-                    @else
-                        <span
-                            class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                            DITOLAK
-                        </span>
-                    @endif
+            <div class="document-title">
+                <h2>BUKTI PENGELUARAN BARANG DIGITAL</h2>
+                <div class="document-number">{{ $permintaan->no_permintaan }}</div>
+                @if($permintaan->status === 'selesai')
+                    <span class="status">Terverifikasi - Selesai</span>
+                @elseif($permintaan->status === 'pending')
+                    <span class="status pending">Menunggu verifikasi gudang</span>
+                @else
+                    <span class="status rejected">Ditolak</span>
+                @endif
+            </div>
+        </header>
+
+        <section class="meta">
+            <div>
+                <div class="meta-row">
+                    <span class="meta-label">Nomor permintaan</span>
+                    <span class="meta-value">{{ $permintaan->no_permintaan }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Waktu pengajuan</span>
+                    <span class="meta-value">{{ \Carbon\Carbon::parse($permintaan->tanggal)->format('d/m/Y H:i') }} WIB</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Pemohon</span>
+                    <span class="meta-value">{{ $permintaan->user->name ?? '-' }} (Produksi)</span>
                 </div>
             </div>
-        </div>
-
-        <!-- Meta Data Grid -->
-        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-5 text-xs">
             <div>
-                <table class="w-full">
-                    <tr>
-                        <td class="text-slate-500 w-32 py-0.5">Nomor Pengajuan</td>
-                        <td class="font-mono font-bold text-slate-900">: {{ $permintaan->no_permintaan }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-slate-500 py-0.5">Waktu Pengajuan</td>
-                        <td class="font-medium text-slate-800">:
-                            {{ \Carbon\Carbon::parse($permintaan->tanggal)->format('d F Y H:i') }} WIB
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-slate-500 py-0.5">Bagian Pemohon</td>
-                        <td class="font-bold text-slate-800">: {{ $permintaan->user->name ?? '-' }} (PRODUKSI)</td>
-                    </tr>
-                </table>
+                <div class="meta-row">
+                    <span class="meta-label">Waktu verifikasi</span>
+                    <span class="meta-value">{{ $verificationTime ? $verificationTime->format('d/m/Y H:i') . ' WIB' : '-' }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Petugas gudang</span>
+                    <span class="meta-value">{{ $verifier->name ?? '-' }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Metode alokasi</span>
+                    <span class="meta-value">FEFO / Batch terpilih</span>
+                </div>
             </div>
-            <div>
-                <table class="w-full">
-                    <tr>
-                        <td class="text-slate-500 w-32 py-0.5">Waktu Verifikasi</td>
-                        <td class="font-medium text-slate-800">:
-                            @if($permintaan->status === 'selesai')
-                                {{ \Carbon\Carbon::parse($permintaan->barangKeluars->first()?->tanggal ?? $permintaan->updated_at)->format('d F Y H:i') }}
-                                WIB
-                            @else
-                                Dalam Proses
-                            @endif
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-slate-500 py-0.5">Petugas Verifikator</td>
-                        <td class="font-bold text-slate-800">:
-                            {{ $permintaan->barangKeluars->first()?->user->name ?? '-' }} (GUDANG)
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-slate-500 py-0.5">Metode Alokasi</td>
-                        <td class="font-bold text-indigo-700">: Batch Terpilih (Prioritas Kadaluarsa)</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
+        </section>
 
-        <!-- Table of Items -->
-        <div class="mb-5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">Rincian Barang &amp; Batch Terpilih</h3>
-            <table class="w-full border-collapse border border-slate-300 text-xs">
+        <section>
+            <h3 class="section-title">Rincian barang</h3>
+            <table class="item-table">
                 <thead>
-                    <tr class="bg-slate-200 text-slate-800 font-bold border-b border-slate-400 text-[11px]">
-                        <th class="border border-slate-300 p-2 text-center w-8">No</th>
-                        <th class="border border-slate-300 p-2 text-left">Kode & Nama Barang</th>
-                        <th class="border border-slate-300 p-2 text-left">Gudang & Lokasi Rak</th>
-                        <th class="border border-slate-300 p-2 text-left">Batch Terpilih</th>
-                        <th class="border border-slate-300 p-2 text-center">Tgl Expired</th>
-                        <th class="border border-slate-300 p-2 text-right">Kuantitas</th>
-                        <th class="border border-slate-300 p-2 text-center">Status Stok</th>
+                    <tr>
+                        <th class="center" style="width: 28px;">No</th>
+                        <th>Barang</th>
+                        <th>Gudang / Lokasi</th>
+                        <th>Batch</th>
+                        <th class="center" style="width: 76px;">Expired</th>
+                        <th class="right" style="width: 70px;">Jumlah</th>
+                        <th class="center" style="width: 64px;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -164,114 +404,93 @@
                         @php
                             $barang = $detail->barang;
                             $gudangName = $barang->location?->warehouse?->name ?? $barang->lokasi_gudang ?? 'Gudang Utama';
-                            $rakCode = $barang->location?->name ?? $barang->location?->code ?? $barang->kode_rak ?? '-';
-
-                            // FIFO Batches calculation
-                            $remaining = $detail->jumlah;
+                            $lokasiName = $barang->location?->name ?? $barang->location?->code ?? $barang->kode_rak ?? '-';
+                            $remaining = (float) $detail->jumlah;
                             $allocated = [];
-                            foreach ($barang->batches as $b) {
-                                if ($remaining <= 0)
+
+                            foreach ($barang->batches as $batch) {
+                                if ($remaining <= 0) {
                                     break;
-                                $take = min((float) $b->stok, $remaining);
+                                }
+
+                                $take = min((float) $batch->stok, $remaining);
+                                if ($take <= 0) {
+                                    continue;
+                                }
+
                                 $allocated[] = [
-                                    'batch_number' => $b->batch_number,
-                                    'kadaluarsa' => $b->tanggal_kadaluarsa ? \Carbon\Carbon::parse($b->tanggal_kadaluarsa)->format('d/m/Y') : '-',
+                                    'number' => $batch->batch_number,
                                     'qty' => $take,
-                                    'stok_batch' => (float) $b->stok,
+                                    'expired' => $batch->tanggal_kadaluarsa
+                                        ? \Carbon\Carbon::parse($batch->tanggal_kadaluarsa)->format('d/m/Y')
+                                        : '-',
                                 ];
                                 $remaining -= $take;
                             }
                         @endphp
-                        <tr class="border-b border-slate-200">
-                            <td class="border border-slate-300 p-2 text-center font-bold">{{ $idx + 1 }}</td>
-                            <td class="border border-slate-300 p-2">
-                                <span class="font-bold text-slate-900 block">{{ $barang->nama_barang }}</span>
-                                <span class="font-mono text-[10px] text-slate-500">{{ $barang->kode_barang }}</span>
+                        <tr>
+                            <td class="center" data-label="No">{{ $idx + 1 }}</td>
+                            <td data-label="Barang">
+                                <div class="item-name">{{ $barang->nama_barang }}</div>
+                                <div class="item-code">{{ $barang->kode_barang }}</div>
                             </td>
-                            <td class="border border-slate-300 p-2">
-                                <span class="font-semibold text-slate-800 block">{{ $gudangName }}</span>
-                                <span class="text-[10px] text-indigo-700 font-mono font-bold">Rak: {{ $rakCode }}</span>
+                            <td data-label="Gudang / Lokasi">
+                                <div>{{ $gudangName }}</div>
+                                <div class="subtext">Rak {{ $lokasiName }}</div>
                             </td>
-                            <td class="border border-slate-300 p-2">
-                                @if(!empty($allocated))
-                                    @foreach($allocated as $itemBatch)
-                                        <div class="mb-0.5">
-                                            <span class="font-mono font-bold text-slate-800">{{ $itemBatch['batch_number'] }}</span>
-                                            <span class="text-[10px] text-slate-500">({{ $itemBatch['qty'] }}
-                                                {{ $barang->satuan }})</span>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <span class="text-rose-600 italic text-[11px] font-semibold">Stok kosong / belum ada
-                                        batch</span>
-                                @endif
+                            <td data-label="Batch">
+                                @forelse($allocated as $itemBatch)
+                                    <div class="batch-number">{{ $itemBatch['number'] }}</div>
+                                    <div class="subtext">{{ number_format($itemBatch['qty'], 2, ',', '.') }} {{ $barang->satuan }}</div>
+                                @empty
+                                    <span class="stock-short">Belum ada batch</span>
+                                @endforelse
                             </td>
-                            <td class="border border-slate-300 p-2 text-center font-mono">
-                                @if(!empty($allocated))
-                                    @foreach($allocated as $itemBatch)
-                                        <div class="text-[11px] text-slate-700">{{ $itemBatch['kadaluarsa'] }}</div>
-                                    @endforeach
-                                @else
+                            <td class="center date" data-label="Expired">
+                                @forelse($allocated as $itemBatch)
+                                    <div>{{ $itemBatch['expired'] }}</div>
+                                @empty
                                     -
-                                @endif
+                                @endforelse
                             </td>
-                            <td class="border border-slate-300 p-2 text-right font-bold font-mono">
-                                {{ $detail->jumlah }} {{ $barang->satuan }}
-                            </td>
-                            <td class="border border-slate-300 p-2 text-center">
-                                @if($barang->stok >= $detail->jumlah)
-                                    <span class="text-emerald-700 font-bold text-[10px]">Tersedia</span>
+                            <td class="right quantity" data-label="Jumlah">{{ number_format($detail->jumlah, 2, ',', '.') }} {{ $barang->satuan }}</td>
+                            <td class="center" data-label="Status">
+                                @if((float) $barang->stok >= (float) $detail->jumlah)
+                                    <span class="stock-ok">Tersedia</span>
                                 @else
-                                    <span class="text-rose-600 font-bold text-[10px]">Kurang
-                                        ({{ $detail->jumlah - $barang->stok }})</span>
+                                    <span class="stock-short">Kurang {{ number_format((float) $detail->jumlah - (float) $barang->stok, 2, ',', '.') }}</span>
                                 @endif
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
-        </div>
+        </section>
 
-        <!-- Electronic Digital Authentication Stamp (Paperless) -->
-        <div class="border-2 border-indigo-200 bg-indigo-50/40 p-4 rounded-xl mt-6">
-            <div class="flex items-center space-x-3 mb-3 border-b border-indigo-100 pb-2">
-                <div class="h-6 w-6 rounded-full bg-indigo-600 flex items-center justify-center text-white">
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
+        <section class="approval">
+            <h3 class="approval-title">Pengesahan dokumen</h3>
+            <div class="approval-grid">
+                <div class="approval-item">
+                    <span class="approval-label">Diajukan oleh</span>
+                    <span class="approval-name">{{ $permintaan->user->name ?? '-' }}</span>
+                    <span class="approval-meta">Produksi - {{ \Carbon\Carbon::parse($permintaan->tanggal)->format('d/m/Y H:i') }}</span>
                 </div>
-                <div>
-                    <h4 class="font-black text-xs uppercase tracking-wider text-indigo-900">PENGESAHAN ELEKTRONIK SISTEM
-                        WMS (DIGITALLY AUTHENTICATED)</h4>
-                    <p class="text-[10px] text-slate-500">Dokumen ini sah dan terdaftar resmi di basis data sistem tanpa
-                        memerlukan tanda tangan manual/basah.</p>
+                <div class="approval-item">
+                    <span class="approval-label">Diserahkan oleh</span>
+                    <span class="approval-name">{{ $verifier->name ?? '-' }}</span>
+                    <span class="approval-meta">{{ $verificationTime ? $verificationTime->format('d/m/Y H:i') : 'Menunggu verifikasi' }}</span>
+                </div>
+                <div class="approval-item">
+                    <span class="approval-label">Referensi transaksi</span>
+                    <span class="approval-name">{{ $permintaan->no_permintaan }}</span>
+                    <span class="approval-meta">WMS INDOFROZ</span>
                 </div>
             </div>
+        </section>
 
-            <div class="grid grid-cols-3 gap-4 text-xs">
-                <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Diajukan Secara Digital</span>
-                    <strong class="text-slate-900 block text-xs mt-0.5">{{ $permintaan->user->name ?? '-' }}</strong>
-                    <span class="text-[10px] text-slate-500">Staf Produksi &bull;
-                        {{ \Carbon\Carbon::parse($permintaan->tanggal)->format('d/m/Y H:i') }}</span>
-                </div>
-                <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Diverifikasi & Diserahkan</span>
-                    <strong
-                        class="text-slate-900 block text-xs mt-0.5">{{ $permintaan->barangKeluars->first()?->user->name ?? ($permintaan->status === 'selesai' ? 'Staf Gudang' : 'Menunggu Approval') }}</strong>
-                    <span class="text-[10px] text-slate-500">Staf Gudang &bull;
-                        {{ $permintaan->status === 'selesai' ? \Carbon\Carbon::parse($permintaan->barangKeluars->first()?->tanggal ?? $permintaan->updated_at)->format('d/m/Y H:i') : '-' }}</span>
-                </div>
-                <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Integritas Audit Ledger</span>
-                    <strong class="text-indigo-700 block text-xs mt-0.5">VALID & TERCATAT</strong>
-                    <span class="text-[10px] font-mono text-slate-500">{{ $permintaan->no_permintaan }}</span>
-                </div>
-            </div>
+        <div class="signature-note">
+            Dokumen ini dibuat dari data transaksi gudang dan dapat dicetak sebagai bukti pengeluaran barang.
         </div>
-
-    </div>
-
+    </main>
 </body>
-
 </html>

@@ -68,9 +68,39 @@ class BarangMasukController extends Controller
         try {
             DB::beginTransaction();
 
+            if ($request->filled('po_id')) {
+                $po = PurchaseOrder::with('details')->lockForUpdate()->findOrFail($request->po_id);
+                if (!in_array($po->status, ['dikirim', 'diterima_sebagian'])) {
+                    throw new Exception('Purchase Order ini sudah selesai atau dibatalkan.');
+                }
+
+                $receivedByBarang = BarangMasuk::where('po_id', $po->id)
+                    ->selectRaw('barang_id, SUM(jumlah) as total')
+                    ->groupBy('barang_id')
+                    ->pluck('total', 'barang_id');
+
+                $requestedByBarang = collect($request->items)
+                    ->groupBy('barang_id')
+                    ->map(fn ($items) => (float) $items->sum('jumlah'));
+
+                foreach ($requestedByBarang as $barangId => $requestedQty) {
+                    $detail = $po->details->firstWhere('barang_id', (int) $barangId);
+                    if (!$detail) {
+                        throw new Exception('Barang yang diterima tidak tercantum dalam Purchase Order.');
+                    }
+
+                    $alreadyReceived = (float) ($receivedByBarang[$barangId] ?? 0);
+                    $remaining = (float) $detail->jumlah - $alreadyReceived;
+                    if ($requestedQty > $remaining) {
+                        throw new Exception("Jumlah penerimaan melebihi sisa PO untuk barang {$detail->barang->nama_barang}: sisa {$remaining}, diterima {$requestedQty}.");
+                    }
+                }
+            }
+
             // Generate No Masuk: IN-YYYYMMDD-XXXX
             $datePrefix = 'IN-' . date('Ymd');
             $lastIn = BarangMasuk::where('no_masuk', 'like', "{$datePrefix}%")
+                ->lockForUpdate()
                 ->orderBy('no_masuk', 'desc')
                 ->first();
 

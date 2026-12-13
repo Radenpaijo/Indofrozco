@@ -174,23 +174,64 @@ class InventoryService
         ?int $refId = null
     ): void {
         DB::transaction(function () use ($barang, $batchId, $sourceLocationId, $targetLocationId, $qty, $reason, $userId, $refId) {
+            $remainingToMove = $qty;
+            $sourceBatches = collect();
+            $targetBatch = null;
+
             if ($batchId) {
-                $batch = InventoryBatch::findOrFail($batchId);
+                $batch = InventoryBatch::lockForUpdate()->findOrFail($batchId);
+                if ($batch->barang_id !== $barang->id) {
+                    throw new Exception('Batch tidak sesuai dengan barang yang dimutasi.');
+                }
+                if ((int) $batch->location_id !== $sourceLocationId) {
+                    throw new Exception('Lokasi asal tidak sesuai dengan lokasi batch.');
+                }
                 if ($batch->stok < $qty) {
                     throw new Exception("Stok batch {$batch->batch_number} tidak cukup untuk dimutasi.");
                 }
-                // Kurangi stok dari batch lama, buat/update stok di lokasi tujuan
-                $batch->decrement('stok', $qty);
+                $sourceBatches = collect([$batch]);
+            } else {
+                $sourceBatches = InventoryBatch::lockForUpdate()
+                    ->where('barang_id', $barang->id)
+                    ->where('location_id', $sourceLocationId)
+                    ->where('stok', '>', 0)
+                    ->where('status', 'active')
+                    ->orderByRaw('COALESCE(tanggal_kadaluarsa, "9999-12-31") ASC')
+                    ->orderBy('tanggal_masuk')
+                    ->orderBy('id')
+                    ->get();
+
+                $availableAtSource = (float) $sourceBatches->sum('stok');
+                if ($availableAtSource < $qty) {
+                    throw new Exception("Stok di lokasi asal tidak cukup untuk dimutasi. Tersedia {$availableAtSource}, diminta {$qty}.");
+                }
+            }
+
+            foreach ($sourceBatches as $sourceBatch) {
+                if ($remainingToMove <= 0) {
+                    break;
+                }
+
+                $moved = min((float) $sourceBatch->stok, $remainingToMove);
+                $sourceBatch->decrement('stok', $moved);
+                $sourceBatch->refresh();
+                if ((float) $sourceBatch->stok <= 0) {
+                    $sourceBatch->update(['status' => 'empty']);
+                }
 
                 $targetBatch = InventoryBatch::create([
                     'barang_id' => $barang->id,
                     'location_id' => $targetLocationId,
-                    'batch_number' => $batch->batch_number,
-                    'tanggal_masuk' => $batch->tanggal_masuk,
-                    'tanggal_kadaluarsa' => $batch->tanggal_kadaluarsa,
-                    'stok' => $qty,
+                    'batch_number' => $sourceBatch->batch_number,
+                    'tanggal_masuk' => $sourceBatch->tanggal_masuk,
+                    'tanggal_kadaluarsa' => $sourceBatch->tanggal_kadaluarsa,
+                    'stok' => $moved,
+                    'stok_awal' => $moved,
+                    'stok_sekarang' => $moved,
                     'status' => 'active',
                 ]);
+
+                $remainingToMove -= $moved;
             }
 
             InventoryTransaction::create([
@@ -248,12 +289,25 @@ class InventoryService
                 throw new Exception("Adjustment menyebabkan stok minus.");
             }
 
-            $barang->update(['stok' => $newStok]);
-
             if ($batchId) {
-                $batch = InventoryBatch::findOrFail($batchId);
-                $batch->increment('stok', $qtyAdjustment);
+                $batch = InventoryBatch::lockForUpdate()->findOrFail($batchId);
+                if ($batch->barang_id !== $barang->id) {
+                    throw new Exception('Batch tidak sesuai dengan barang yang disesuaikan.');
+                }
+
+                $newBatchStok = (float) $batch->stok + $qtyAdjustment;
+                if ($newBatchStok < 0) {
+                    throw new Exception("Adjustment menyebabkan stok batch {$batch->batch_number} minus.");
+                }
+
+                $batch->update([
+                    'stok' => $newBatchStok,
+                    'stok_sekarang' => $newBatchStok,
+                    'status' => $newBatchStok <= 0 ? 'empty' : 'active',
+                ]);
             }
+
+            $barang->update(['stok' => $newStok]);
 
             InventoryTransaction::create([
                 'barang_id' => $barang->id,
