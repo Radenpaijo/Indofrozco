@@ -60,13 +60,6 @@
 
                     <!-- Submenu Items -->
                     <div class="accordion-content space-y-0.5 pt-0.5 pb-1 transition-all duration-200 bg-slate-950 rounded-md {{ $masterActive ? '' : 'hidden' }}" style="background-color: #121922 !important;">
-                        @if(auth()->user()->hasPermission('barangs'))
-                            <a href="{{ route('barangs.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
-                                {{ request()->routeIs('barangs.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
-                                Daftar Barang
-                            </a>
-                        @endif
-
                         @if(auth()->user()->hasPermission('categories'))
                             <a href="{{ route('categories.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
                                 {{ request()->routeIs('categories.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
@@ -81,31 +74,38 @@
                             </a>
                         @endif
 
-                        @if(auth()->user()->hasPermission('suppliers'))
-                            <a href="{{ route('suppliers.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
-                                {{ request()->routeIs('suppliers.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
-                                Supplier
-                            </a>
-                        @endif
-
-                        @if(auth()->user()->hasPermission('warehouses'))
-                            <a href="{{ route('warehouses.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
-                                {{ request()->routeIs('warehouses.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
-                                Daftar Gudang
-                            </a>
-                        @endif
-
                         @if(auth()->user()->hasPermission('warehouse_types'))
-                            <a href="{{ route('warehouse-types.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
+                            <a href="{{ route('warehouse-types.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md
                                 {{ request()->routeIs('warehouse-types.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
                                 Jenis Gudang
                             </a>
                         @endif
 
+                        @if(auth()->user()->hasPermission('warehouses'))
+                            <a href="{{ route('warehouses.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md
+                                {{ request()->routeIs('warehouses.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
+                                Daftar Gudang
+                            </a>
+                        @endif
+
                         @if(auth()->user()->hasPermission('locations'))
-                            <a href="{{ route('locations.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md 
+                            <a href="{{ route('locations.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md
                                 {{ request()->routeIs('locations.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
                                 Lokasi Rak
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('suppliers'))
+                            <a href="{{ route('suppliers.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md
+                                {{ request()->routeIs('suppliers.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
+                                Supplier
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('barangs'))
+                            <a href="{{ route('barangs.index') }}" class="flex items-center pl-9 pr-3 py-2 text-xs transition-colors rounded-md
+                                {{ request()->routeIs('barangs.*') ? 'text-white font-medium bg-slate-800/60' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40' }}">
+                                Daftar Barang
                             </a>
                         @endif
                     </div>

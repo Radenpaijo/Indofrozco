@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Purchase Order - {{ $po->no_po }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-cropped.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {
@@ -60,13 +61,14 @@
         <!-- Header Perusahaan & Judul Dokumen -->
         <div class="flex justify-between items-center border-b-2 border-slate-900 pb-6 mb-6">
             <div class="flex items-center space-x-4">
-                <img src="{{ asset('images/logo.svg') }}" alt="INDOFROZ Logo" class="h-20 w-20 object-contain">
+                <img src="{{ asset('images/logo-cropped.png') }}" alt="INDOFROZ Logo" class="h-20 w-20 object-contain">
                 <div>
-                    <h1 class="text-2xl font-black tracking-wider text-slate-900">PT INDOFROZ UTAMA</h1>
-                    <p class="text-xs text-slate-600 font-semibold mt-0.5">Cold Storage & Seafood Processing Industry
+                    <h1 class="text-2xl font-black tracking-wider text-slate-900">PT. INDOFROZ PANGAN NUSA</h1>
+                    <p class="text-xs text-slate-600 font-semibold mt-0.5">Cold Storage &amp; Seafood Processing Industry
                     </p>
-                    <p class="text-xs text-slate-500">Jl. Margomulyo Permai No. 88, Surabaya - Jawa Timur</p>
-                    <p class="text-xs text-slate-500">Telp: (031) 7654-3210 | Email: purchasing@indofroz.com</p>
+                    <p class="text-xs text-slate-500">Jalan Raya Gragal Rt.5 Rw.2 Dusun Kedungaron</p>
+                    <p class="text-xs text-slate-500">Desa Gajahbendo, Beji, Pasuruan, Jawa Timur 67154</p>
+                    <p class="text-xs text-slate-500">Email: purchasing@indofroz.com</p>
                 </div>
             </div>
             <div class="text-right">
@@ -86,9 +88,11 @@
                     VENDOR / SUPPLIER (KEPADA)</h3>
                 <p class="font-bold text-slate-900 text-base">{{ $po->supplier->nama_supplier ?? '-' }}</p>
                 <p class="text-xs text-slate-600 mt-1"><span class="font-semibold">Kontak:</span>
-                    {{ $po->supplier->kontak ?? '-' }}</p>
+                    {{ $po->supplier->kontak ?? '-' }}
+                </p>
                 <p class="text-xs text-slate-600 mt-0.5"><span class="font-semibold">Alamat:</span>
-                    {{ $po->supplier->alamat ?? '-' }}</p>
+                    {{ $po->supplier->alamat ?? '-' }}
+                </p>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -129,20 +133,24 @@
                 @php $calcSubtotal = 0; @endphp
                 @foreach($po->details as $index => $detail)
                     @php 
-                                            $itemSubtotal = $detail->subtotal > 0 ? $detail->subtotal : ($detail->jumlah * $detail->harga_satuan);
+                                                                                                                                                                                        $itemSubtotal = $detail->subtotal > 0 ? $detail->subtotal : ($detail->jumlah * $detail->harga_satuan);
                         $calcSubtotal += $itemSubtotal;
                     @endphp
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 text-center text-slate-500">{{ $index + 1 }}</td>
                         <td class="p-3 font-mono font-bold text-slate-700">{{ $detail->barang->kode_barang ?? '-' }}</td>
                         <td class="p-3 font-semibold text-slate-900">
-                            {{ $detail->snapshot_nama_barang ?? ($detail->barang->nama_barang ?? '-') }}</td>
+                            {{ $detail->snapshot_nama_barang ?? ($detail->barang->nama_barang ?? '-') }}
+                        </td>
                         <td class="p-3 text-center font-bold text-slate-800">{{ $detail->jumlah }}
-                            {{ $detail->barang->satuan ?? '' }}</td>
+                            {{ $detail->barang->satuan ?? '' }}
+                        </td>
                         <td class="p-3 text-right font-mono text-slate-700">Rp
-                            {{ number_format($detail->harga_satuan, 0, ',', '.') }}</td>
+                            {{ number_format($detail->harga_satuan, 0, ',', '.') }}
+                        </td>
                         <td class="p-3 text-right font-mono font-bold text-slate-900">Rp
-                            {{ number_format($itemSubtotal, 0, ',', '.') }}</td>
+                            {{ number_format($itemSubtotal, 0, ',', '.') }}
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
@@ -192,7 +200,8 @@
                 <div class="h-20"></div>
                 <p class="font-bold text-slate-900 underline">{{ $po->user->name ?? 'Staf Purchasing' }}</p>
                 <p class="text-[10px] text-slate-400">Tanggal:
-                    {{ \Carbon\Carbon::parse($po->tanggal)->format('d/m/Y') }}</p>
+                    {{ \Carbon\Carbon::parse($po->tanggal)->format('d/m/Y') }}
+                </p>
             </div>
 
             <div>
@@ -206,7 +215,8 @@
                 <p class="text-slate-500 font-semibold">Konfirmasi Supplier (Vendor)</p>
                 <div class="h-20"></div>
                 <p class="font-bold text-slate-900 underline">
-                    {{ $po->supplier->nama_supplier ?? 'Nama & Stempel Supplier' }}</p>
+                    {{ $po->supplier->nama_supplier ?? 'Nama & Stempel Supplier' }}
+                </p>
                 <p class="text-[10px] text-slate-400">Tanggal: ....................</p>
             </div>
         </div>

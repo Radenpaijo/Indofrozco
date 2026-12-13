@@ -92,7 +92,7 @@
                             </div>
                             @if($keluar->inventoryTransactions && $keluar->inventoryTransactions->count() > 0)
                                 <div class="col-span-2 pt-1 border-t border-slate-200/60">
-                                    <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Alokasi Batch (FIFO)</span>
+                                    <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Batch Terpilih</span>
                                     <div class="flex flex-wrap gap-1">
                                         @foreach($keluar->inventoryTransactions as $tx)
                                             @if($tx->batch)
@@ -129,7 +129,7 @@
                         <x-table.head class="whitespace-nowrap">No. Pengeluaran</x-table.head>
                         <x-table.head>Nama Barang</x-table.head>
                         <x-table.head class="text-right sm:text-left whitespace-nowrap">Jumlah</x-table.head>
-                        <x-table.head class="whitespace-nowrap">Batch (FIFO)</x-table.head>
+                        <x-table.head class="whitespace-nowrap">Batch Terpilih</x-table.head>
                         <x-table.head class="whitespace-nowrap">Petugas</x-table.head>
                         <x-table.head class="whitespace-nowrap">Ref. Permintaan</x-table.head>
                         <x-table.head class="whitespace-nowrap text-right">Tanggal</x-table.head>

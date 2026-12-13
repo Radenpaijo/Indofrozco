@@ -45,7 +45,12 @@ class BarangMasukObserver
         $stokSesudah = $barang ? $barang->fresh()->stok : $qtyDiterima;
 
         // Record Inventory Batch
-        $batchNo = $barangMasuk->batch_number ?: ('BATCH-' . date('Ymd') . '-' . str_pad($barangMasuk->id, 4, '0', STR_PAD_LEFT));
+        $batchDate = $barangMasuk->tanggal ? Carbon::parse($barangMasuk->tanggal) : now();
+        $cleanCode = strtoupper(str_replace(['-', ' '], '', $barang->kode_barang ?? 'BRG'));
+        $existingToday = InventoryBatch::where('barang_id', $barangMasuk->barang_id)
+            ->whereDate('tanggal_masuk', $batchDate->toDateString())
+            ->count();
+        $batchNo = $barangMasuk->batch_number ?: ($cleanCode . '-' . $batchDate->format('Ymd') . '-' . str_pad($existingToday + 1, 3, '0', STR_PAD_LEFT));
         $batch = InventoryBatch::create([
             'barang_id' => $barangMasuk->barang_id,
             'location_id' => $barangMasuk->location_id ?: ($barang ? $barang->location_id : null),

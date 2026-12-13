@@ -291,7 +291,7 @@
                 newRow.querySelector('.row-subtotal').textContent = 'Rp 0';
 
                 tbody.appendChild(newRow);
-                registerDeleteBtn(newRow.querySelector('.remove-row-btn'));
+                newRow.querySelectorAll('.remove-row-btn').forEach(registerDeleteBtn);
                 reindexRows();
                 calculateTotals();
 

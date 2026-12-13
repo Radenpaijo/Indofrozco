@@ -354,7 +354,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 flex flex-col">
                 <div class="px-5 py-3.5 border-b border-slate-100">
-                    <h3 class="font-semibold text-slate-800 text-sm">Prioritas Pengeluaran (FEFO)</h3>
+                    <h3 class="font-semibold text-slate-800 text-sm">Daftar Batch (Prioritas Keluar)</h3>
                 </div>
 
                 <div class="p-5 flex-1">

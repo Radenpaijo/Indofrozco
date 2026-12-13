@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cetak Laporan - PT INDOFROZ</title>
+    <title>Cetak Laporan - PT. Indofroz Pangan Nusa</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-cropped.png') }}">
     <!-- Tailwind CSS for printing layout -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -21,9 +22,12 @@
 <body class="bg-white text-black p-8 antialiased" onload="window.print()">
     <!-- Header -->
     <div class="border-b-2 border-gray-800 pb-4 mb-6 flex justify-between items-center">
-        <div>
-            <h1 class="text-2xl font-black tracking-tight text-gray-900">PT INDOFROZ</h1>
-            <p class="text-sm text-gray-500 font-medium">Inventory & Purchasing ERP System</p>
+        <div class="flex items-center space-x-3">
+            <img src="{{ asset('images/logo-cropped.png') }}" alt="INDOFROZ Logo" class="h-14 w-14 object-contain">
+            <div>
+                <h1 class="text-2xl font-black tracking-tight text-gray-900">PT. INDOFROZ PANGAN NUSA</h1>
+                <p class="text-xs text-gray-500 font-medium">Jalan Raya Gragal Rt.5 Rw.2 Dusun Kedungaron, Desa Gajahbendo, Beji, Pasuruan, Jawa Timur 67154</p>
+            </div>
         </div>
         <div class="text-right">
             <h2 class="text-lg font-bold text-gray-800 uppercase">

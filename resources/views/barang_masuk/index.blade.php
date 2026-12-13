@@ -146,7 +146,7 @@
                         <x-table.head class="whitespace-nowrap">No. Masuk</x-table.head>
                         <x-table.head class="whitespace-nowrap">No. Surat Jalan</x-table.head>
                         <x-table.head>Barang</x-table.head>
-                        <x-table.head class="whitespace-nowrap">Lot & ED (FEFO)</x-table.head>
+                        <x-table.head class="whitespace-nowrap">Lot &amp; ED (Daftar Batch)</x-table.head>
                         <x-table.head class="whitespace-nowrap">QC Inbound</x-table.head>
                         <x-table.head class="text-right sm:text-left whitespace-nowrap">Jumlah</x-table.head>
                         <x-table.head class="whitespace-nowrap">Petugas</x-table.head>

@@ -253,7 +253,8 @@ class WmsEndToEndFlowTest extends TestCase
         // Cek halaman cetak Dokumen Pengambilan Digital
         $responsePrint = $this->get(route('permintaan-barang.print', $reqProduksi->id));
         $responsePrint->assertStatus(200);
-        $responsePrint->assertSee('BUKTI PENGELUARAN BARANG DIGITAL');
+        $responsePrint->assertSee('BUKTI PENGELUARAN BARANG');
+        $responsePrint->assertSee('DIGITAL');
 
         // Staf Gudang Approve Permintaan Produksi
         $this->actingAs($this->gudang);

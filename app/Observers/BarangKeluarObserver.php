@@ -80,7 +80,7 @@ class BarangKeluarObserver
                     'reference_type' => 'BarangKeluar',
                     'reference_id' => $barangKeluar->id,
                     'user_id' => $barangKeluar->user_id,
-                    'catatan' => "Alokasi FEFO Batch #{$batch->batch_number} (-{$deduct} " . ($barang->satuan ?? 'unit') . ")",
+                    'catatan' => "Batch Terpilih #{$batch->batch_number} (-{$deduct} " . ($barang->satuan ?? 'unit') . ")",
                 ]);
 
                 $batchDetails[] = [
@@ -112,7 +112,7 @@ class BarangKeluarObserver
         // 3. Audit Log
         AuditLog::create([
             'user_id' => $barangKeluar->user_id ?: auth()->id(),
-            'action' => 'OUTBOUND_FIFO',
+            'action' => 'Barang Keluar',
             'module' => 'OUTBOUND',
             'record_id' => $barangKeluar->id,
             'new_values' => [

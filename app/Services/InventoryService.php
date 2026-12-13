@@ -142,7 +142,7 @@ class InventoryService
                         'reference_type' => $refType,
                         'reference_id' => $refId,
                         'user_id' => $userId,
-                        'catatan' => $notes ?: "Outbound FIFO batch {$batch->batch_number}",
+                        'catatan' => $notes ?: "Barang Keluar batch {$batch->batch_number}",
                     ]);
                 }
             }

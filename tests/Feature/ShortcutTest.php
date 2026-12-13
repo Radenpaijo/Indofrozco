@@ -22,7 +22,7 @@ class ShortcutTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('shortcuts.index'));
         $response->assertStatus(200);
-        $response->assertSee('Panduan Pintasan Keyboard');
+        $response->assertSee('Pintasan Keyboard');
         $response->assertSee('Enter');
         $response->assertSee('Ctrl');
     }

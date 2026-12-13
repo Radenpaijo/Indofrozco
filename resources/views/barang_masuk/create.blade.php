@@ -87,11 +87,16 @@
                         </thead>
                         <tbody class="block lg:table-row-group lg:divide-y lg:divide-slate-200 text-sm space-y-4 lg:space-y-0" id="items-tbody">
                             @if($selectedPO && $selectedPO->details->isNotEmpty())
+                                @php $seenBatchCounts = []; @endphp
                                 @foreach($selectedPO->details as $idx => $d)
                                     @php 
                                         $alreadyReceived = $selectedPO->barangMasuks->where('barang_id', $d->barang_id)->sum('jumlah');
                                         $remaining = max(0, $d->jumlah - $alreadyReceived);
                                         $unitLabel = $d->barang->unit->name ?? $d->barang->satuan ?? '';
+                                        $seenBatchCounts[$d->barang_id] = ($seenBatchCounts[$d->barang_id] ?? 0) + 1;
+                                        $seq = ($todayBatchCounts[$d->barang_id] ?? 0) + $seenBatchCounts[$d->barang_id];
+                                        $cleanCode = strtoupper(str_replace(['-', ' '], '', $d->barang->kode_barang ?? 'BRG'));
+                                        $autoBatch = $cleanCode . '-' . date('Ymd') . '-' . str_pad($seq, 3, '0', STR_PAD_LEFT);
                                     @endphp
                                     <tr class="item-row grid grid-cols-2 gap-3 p-3.5 sm:p-4 bg-slate-50/50 rounded-xl border border-slate-200/70 lg:table-row lg:p-0 lg:border-0 lg:rounded-none lg:bg-transparent lg:gap-0 hover:bg-slate-50/70 transition-colors">
                                         <td class="col-span-2 block lg:hidden p-0">
@@ -131,7 +136,7 @@
                                             <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
                                                 No. Batch
                                             </label>
-                                            <input type="text" name="items[{{ $idx }}][batch_number]" placeholder="No. Batch" class="h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                            <input type="text" name="items[{{ $idx }}][batch_number]" value="{{ old("items.$idx.batch_number", $autoBatch) }}" placeholder="No. Batch" class="batch-input h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono">
                                         </td>
                                         <td class="col-span-1 lg:col-auto p-0 lg:p-3 align-middle border-0 lg:border-r border-slate-200">
                                             <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
@@ -221,7 +226,7 @@
                                         <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
                                             No. Batch
                                         </label>
-                                        <input type="text" name="items[0][batch_number]" placeholder="No. Batch" class="h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                        <input type="text" name="items[0][batch_number]" value="{{ old('items.0.batch_number') }}" placeholder="Otomatis saat pilih barang" class="batch-input h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono">
                                     </td>
                                     <td class="col-span-1 lg:col-auto p-0 lg:p-3 align-middle border-0 lg:border-r border-slate-200">
                                         <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
@@ -369,21 +374,47 @@
             // Master data of barangs for extra items select box
             const barangs = @json($barangs);
             const locations = @json($locations);
+            const todayBatchCounts = @json($todayBatchCounts ?? []);
+            const todayDateStr = '{{ date("Ymd") }}';
 
             let locOptions = '<option value="">-- Pilih Rak --</option>';
             locations.forEach(function(l) {
                 locOptions += `<option value="${l.id}">${l.code} - ${l.name}</option>`;
             });
 
+            function generateBatchCode(barangId, currentRow) {
+                const found = barangs.find(b => b.id === barangId);
+                if (!found) return '';
+                const cleanCode = (found.kode_barang || 'BRG').replace(/[-\s]/g, '').toUpperCase();
+                let seq = parseInt(todayBatchCounts[barangId] || 0, 10) + 1;
+
+                const allRows = Array.from(document.querySelectorAll('.item-row'));
+                for (const r of allRows) {
+                    if (r === currentRow) break;
+                    const sel = r.querySelector('select[name*="[barang_id]"]');
+                    if (sel && parseInt(sel.value, 10) === barangId) {
+                        seq++;
+                    }
+                }
+                return `${cleanCode}-${todayDateStr}-${String(seq).padStart(3, '0')}`;
+            }
+
             function bindBarangChange(row) {
-                const bSelect = row.querySelector('.barang-select');
+                const bSelect = row.querySelector('.barang-select') || row.querySelector('select[name*="[barang_id]"]');
                 const lSelect = row.querySelector('.location-select');
-                if (bSelect && lSelect) {
+                const batchInput = row.querySelector('.batch-input') || row.querySelector('input[name*="[batch_number]"]');
+                if (bSelect) {
                     bSelect.addEventListener('change', function() {
-                        const bId = parseInt(this.value);
+                        const bId = parseInt(this.value, 10);
                         const found = barangs.find(b => b.id === bId);
-                        if (found && found.location_id) {
+                        if (lSelect && found && found.location_id) {
                             lSelect.value = found.location_id;
+                        }
+                        if (batchInput && bId) {
+                            const val = batchInput.value.trim();
+                            if (!val || /^[A-Z0-9]+-\d{8}-\d{3}$/.test(val)) {
+                                batchInput.value = generateBatchCode(bId, row);
+                            }
                         }
                     });
                 }
@@ -448,7 +479,7 @@
                         <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
                             No. Batch
                         </label>
-                        <input type="text" name="items[${rowIndex}][batch_number]" placeholder="No. Batch" class="h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        <input type="text" name="items[${rowIndex}][batch_number]" value="" placeholder="Otomatis saat pilih barang" class="batch-input h-11 lg:h-10 w-full rounded-xl lg:rounded-lg border-slate-300 bg-white text-xs font-medium focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono">
                     </td>
                     <td class="col-span-1 lg:col-auto p-0 lg:p-3 align-middle border-0 lg:border-r border-slate-200">
                         <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1">
@@ -498,7 +529,7 @@
                 tr.innerHTML = columnsHtml;
                 tbody.appendChild(tr);
                 bindBarangChange(tr);
-                registerDeleteBtn(tr.querySelector('.remove-row-btn'));
+                tr.querySelectorAll('.remove-row-btn').forEach(registerDeleteBtn);
                 reindexRows();
 
                 if (focusFirst) {

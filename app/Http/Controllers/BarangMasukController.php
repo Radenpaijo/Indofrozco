@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\InventoryBatch;
 use App\Models\PurchaseOrder;
 use App\Models\BarangMasuk;
 use App\Models\Location;
@@ -39,7 +40,13 @@ class BarangMasukController extends Controller
             }
         }
 
-        return view('barang_masuk.create', compact('barangs', 'locations', 'activePOs', 'selectedPO'));
+        // Hitung jumlah batch yang sudah masuk hari ini per barang untuk penomoran otomatis
+        $todayBatchCounts = InventoryBatch::whereDate('tanggal_masuk', now()->toDateString())
+            ->selectRaw('barang_id, COUNT(*) as total')
+            ->groupBy('barang_id')
+            ->pluck('total', 'barang_id');
+
+        return view('barang_masuk.create', compact('barangs', 'locations', 'activePOs', 'selectedPO', 'todayBatchCounts'));
     }
 
     public function store(Request $request)

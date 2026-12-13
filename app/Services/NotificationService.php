@@ -82,7 +82,7 @@ class NotificationService
                 $notifications[] = [
                     'id' => 'batch-exp-' . $batch->id,
                     'type' => 'danger',
-                    'category' => 'FEFO & Kedaluwarsa',
+                    'category' => 'Batch & Kedaluwarsa',
                     'title' => $namaBarang,
                     'message' => $isExpired 
                         ? "Batch {$batch->batch_number} telah kedaluwarsa ({$expDate->format('d M Y')})" 

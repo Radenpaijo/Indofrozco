@@ -62,16 +62,16 @@
             </div>
 
             <div class="p-6 space-y-2">
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">FIFO & Batas Umur Simpan</p>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Daftar Batch &amp; Batas Umur Simpan</p>
                 @if($barang->batas_umur_hari > 0)
                     <div class="flex items-baseline space-x-2">
                         <span class="text-3xl font-extrabold text-indigo-600">{{ $barang->batas_umur_hari }}</span>
                         <span class="text-xs text-slate-500 font-semibold">Hari</span>
                     </div>
-                    <p class="text-xs text-slate-500">Sistem memonitor umur simpan batch FIFO secara otomatis.</p>
+                    <p class="text-xs text-slate-500">Sistem memonitor umur simpan batch secara otomatis.</p>
                 @else
                     <div class="text-slate-400 text-xs italic font-medium py-2">
-                        Tanpa batas umur simpan (FIFO standar)
+                        Tanpa batas umur simpan (standar)
                     </div>
                 @endif
             </div>
@@ -84,7 +84,7 @@
                     <svg class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Peringatan Umur Batch FIFO</span>
+                    <span>Peringatan Umur Batch</span>
                 </h3>
                 
                 @if($expiringBatches->isEmpty())
