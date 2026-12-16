@@ -122,7 +122,7 @@
                 </div>
                 <div>
                     <span class="text-xs font-bold uppercase text-slate-400 block mb-1">Modul & Aksi</span>
-                    <span class="inline-flex items-center px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span class="inline-flex items-center px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700">
                         {{ $auditLog->module }} &bull; {{ $auditLog->action }}
                     </span>
                 </div>

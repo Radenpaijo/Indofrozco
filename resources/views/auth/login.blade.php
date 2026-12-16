@@ -20,7 +20,7 @@
         <x-auth-session-status class="mb-5" :status="session('status')" />
 
         @if ($errors->any())
-            <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">
+            <div class="mb-5 p-3.5 rounded-xl bg-red-50 text-red-600 text-xs">
                 <ul class="list-disc list-inside space-y-0.5 font-medium">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>

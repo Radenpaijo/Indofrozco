@@ -27,7 +27,7 @@
             @forelse($adjustments as $adj)
                 <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-0.5">
+                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 rounded px-2 py-0.5">
                             {{ $adj->nomor_adjustment }}
                         </span>
                         <x-badge variant="outline" class="text-[10px]">

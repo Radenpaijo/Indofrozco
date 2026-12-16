@@ -124,7 +124,7 @@
 
                     <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                         <span class="font-mono text-[11px] text-slate-400">IP: {{ $log->ip_address ?? '127.0.0.1' }}</span>
-                        <a href="{{ route('audit-logs.show', $log) }}" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors">
+                        <a href="{{ route('audit-logs.show', $log) }}" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
                             <span>Detail</span>
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

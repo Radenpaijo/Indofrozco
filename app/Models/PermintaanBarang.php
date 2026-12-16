@@ -14,6 +14,18 @@ class PermintaanBarang extends Model
         'tanggal',
         'status',
         'status_qc',
+        'status_handover',
+        'handed_over_at',
+        'handed_over_by',
+        'received_at',
+        'received_by',
+        'berat_terima_produksi',
+    ];
+
+    protected $casts = [
+        'handed_over_at' => 'datetime',
+        'received_at' => 'datetime',
+        'berat_terima_produksi' => 'decimal:2',
     ];
 
     public function qcInspection()
@@ -34,5 +46,15 @@ class PermintaanBarang extends Model
     public function barangKeluars()
     {
         return $this->hasMany(BarangKeluar::class, 'permintaan_id');
+    }
+
+    public function handedOverBy()
+    {
+        return $this->belongsTo(User::class, 'handed_over_by');
+    }
+
+    public function receivedBy()
+    {
+        return $this->belongsTo(User::class, 'received_by');
     }
 }

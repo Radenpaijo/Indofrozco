@@ -6,6 +6,7 @@ use App\Models\Location;
 use App\Models\Warehouse;
 use App\Models\Unit;
 use App\Models\Barang;
+use App\Models\InventoryBatch;
 use Illuminate\Http\Request;
 
 class LocationController extends Controller
@@ -53,6 +54,20 @@ class LocationController extends Controller
         Location::create($permintaan->all());
 
         return redirect()->route('locations.index')->with('success', 'Lokasi/Rak berhasil ditambahkan.');
+    }
+
+    public function show(Location $location)
+    {
+        $location->load('warehouse');
+        $barangs = Barang::where('location_id', $location->id)->orderBy('nama_barang')->get();
+        $batches = InventoryBatch::with('barang')
+            ->where('location_id', $location->id)
+            ->where('status', 'active')
+            ->where('stok_sekarang', '>', 0)
+            ->orderBy('tanggal_kadaluarsa')
+            ->get();
+
+        return view('locations.show', compact('location', 'barangs', 'batches'));
     }
 
     public function edit(Location $location)

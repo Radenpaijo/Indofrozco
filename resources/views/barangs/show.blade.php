@@ -7,7 +7,7 @@
                     <h2 class="font-bold text-xl sm:text-2xl text-slate-800 leading-tight truncate">
                         {{ __('Detail Barang: ') }} {{ $barang->nama_barang }}
                     </h2>
-                    <p class="text-xs text-slate-500">Kode: <span class="font-mono font-bold text-indigo-600">{{ $barang->kode_barang }}</span></p>
+                    <p class="text-xs text-slate-500">Kode: <span class="font-mono font-semibold text-slate-700">{{ $barang->kode_barang }}</span></p>
                 </div>
             </div>
             <div class="flex items-center gap-2 self-start sm:self-center">
@@ -29,12 +29,12 @@
             <div class="p-6 border-b md:border-b-0 md:border-r border-slate-100 space-y-2">
                 <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Informasi Produk</p>
                 <h3 class="text-xl font-bold text-slate-900">{{ $barang->nama_barang }}</h3>
-                <p class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded w-fit">{{ $barang->kode_barang }}</p>
+                <p class="text-xs font-mono font-semibold text-slate-500">{{ $barang->kode_barang }}</p>
                 <p class="text-xs text-slate-500 mt-2">Kategori: <span class="font-semibold text-slate-800">{{ $barang->category ? $barang->category->name : '-' }}</span></p>
                 <p class="text-xs text-slate-500">Satuan: <span class="font-semibold text-slate-800">{{ $barang->unit ? $barang->unit->name : $barang->satuan }}</span></p>
                 <p class="text-xs text-slate-500">Status Katalog: 
-                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">
-                        {{ $barang->is_active ? 'AKTIF' : 'NONAKTIF' }}
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold {{ $barang->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                        {{ $barang->is_active ? 'Aktif' : 'Nonaktif' }}
                     </span>
                 </p>
             </div>
@@ -48,11 +48,11 @@
                 <p class="text-xs text-slate-500">Stok Minimum: <span class="font-semibold text-slate-800">{{ $barang->stok_minimum }} {{ $barang->satuan }}</span></p>
                 <p class="text-xs text-slate-500">Lokasi / Rak: 
                     @if($barang->location)
-                        <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        <span class="font-mono font-semibold text-slate-800">
                             {{ $barang->location->code }} &bull; {{ $barang->location->name }} ({{ $barang->location->warehouse->name ?? 'Gudang' }})
                         </span>
                     @elseif($barang->kode_rak)
-                        <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        <span class="font-mono font-semibold text-slate-800">
                             {{ $barang->kode_rak }} ({{ $barang->lokasi_gudang ?? 'Gudang' }})
                         </span>
                     @else
@@ -195,7 +195,7 @@
                                     <p class="text-slate-400">Staf: {{ $masuk->user->name ?? '-' }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <span class="px-2.5 py-1 text-xs font-bold bg-emerald-500/10 text-emerald-600 rounded-lg border border-emerald-500/20">+{{ $masuk->jumlah }} {{ $barang->satuan }}</span>
+                                    <span class="px-2.5 py-1 text-xs font-bold bg-emerald-500/10 text-emerald-600 rounded-lg">+{{ $masuk->jumlah }} {{ $barang->satuan }}</span>
                                     <p class="text-slate-400 mt-1">{{ \Carbon\Carbon::parse($masuk->tanggal)->format('d M Y H:i') }}</p>
                                 </div>
                             </div>
@@ -229,7 +229,7 @@
                                     <p class="text-slate-400">Diserahkan oleh: {{ $keluar->user->name ?? '-' }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <span class="px-2.5 py-1 text-xs font-bold bg-rose-500/10 text-rose-600 rounded-lg border border-rose-500/20">-{{ $keluar->jumlah }} {{ $barang->satuan }}</span>
+                                    <span class="px-2.5 py-1 text-xs font-bold bg-rose-500/10 text-rose-600 rounded-lg">-{{ $keluar->jumlah }} {{ $barang->satuan }}</span>
                                     <p class="text-slate-400 mt-1">{{ \Carbon\Carbon::parse($keluar->tanggal)->format('d M Y H:i') }}</p>
                                 </div>
                             </div>

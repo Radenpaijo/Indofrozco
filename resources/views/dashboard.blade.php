@@ -94,7 +94,7 @@
                             <div class="rounded-xl border {{ $fin['total_loss_value'] > 0 ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/50' }} p-4">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-medium {{ $fin['total_loss_value'] > 0 ? 'text-rose-700' : 'text-slate-500' }}">Rusak / Hilang / Susut</span>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ $fin['total_loss_value'] > 0 ? 'bg-white text-rose-700 border border-rose-200' : 'bg-white text-slate-600 border border-slate-200' }}">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ $fin['total_loss_value'] > 0 ? 'bg-white text-rose-700' : 'bg-white text-slate-600 border border-slate-200' }}">
                                         {{ number_format($fin['loss_percent'], 2, ',', '.') }}%
                                     </span>
                                 </div>
@@ -164,9 +164,9 @@
                                             <div class="text-[11px] text-slate-400 font-mono">{{ $b->kode_barang }}</div>
                                         </div>
                                         @if($isHabis)
-                                            <span class="shrink-0 inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Habis</span>
+                                            <span class="shrink-0 inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700">Habis</span>
                                         @elseif($isMenipis)
-                                            <span class="shrink-0 inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Menipis</span>
+                                            <span class="shrink-0 inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800">Menipis</span>
                                         @else
                                             <span class="shrink-0 inline-block px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 bg-slate-100">Aman</span>
                                         @endif
@@ -221,9 +221,9 @@
                                             </td>
                                             <td class="py-2.5 pl-3 text-right whitespace-nowrap">
                                                 @if($isHabis)
-                                                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Habis</span>
+                                                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700">Habis</span>
                                                 @elseif($isMenipis)
-                                                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Menipis</span>
+                                                    <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800">Menipis</span>
                                                 @else
                                                     <span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 bg-slate-100">Aman</span>
                                                 @endif

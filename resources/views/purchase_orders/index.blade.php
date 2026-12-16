@@ -102,19 +102,19 @@
                             {{ $po->no_po }}
                         </span>
                         @if($po->status === 'dikirim')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-800">
                                 DIKIRIM
                             </span>
                         @elseif($po->status === 'diterima_sebagian')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800">
                                 SEBAGIAN
                             </span>
                         @elseif($po->status === 'selesai')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-800">
                                 SELESAI
                             </span>
                         @elseif($po->status === 'dibatalkan')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-800">
                                 DIBATALKAN
                             </span>
                         @else
@@ -220,19 +220,19 @@
                             </x-table.cell>
                             <x-table.cell class="text-center">
                                 @if($po->status === 'dikirim')
-                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200/80">
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-800">
                                         DIKIRIM
                                     </span>
                                 @elseif($po->status === 'diterima_sebagian')
-                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800">
                                         SEBAGIAN
                                     </span>
                                 @elseif($po->status === 'selesai')
-                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800">
                                         SELESAI
                                     </span>
                                 @elseif($po->status === 'dibatalkan')
-                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200/80">
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-800">
                                         DIBATALKAN
                                     </span>
                                 @else

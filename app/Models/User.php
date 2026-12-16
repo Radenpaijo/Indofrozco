@@ -127,26 +127,17 @@ class User extends Authenticatable
      */
     public function hasPermission(string $permission): bool
     {
-        // 1. Super Admin dan Owner selalu memiliki akses ke SEMUA fitur
-        if (in_array($this->role, ['admin', 'owner'])) {
-            return true;
-        }
-
-        // 2. Admin Gudang selalu memiliki akses CRUD lengkap untuk seluruh Master Data & Operasional Gudang
-        if ($this->role === 'admin_gudang') {
-            // Hanya batasi modul sistem (users & audit_logs) jika tidak diberikan izin khusus
-            if (in_array($permission, ['users', 'audit_logs'])) {
-                return is_array($this->permissions) && in_array($permission, $this->permissions);
-            }
-            return true;
-        }
-
-        // 3. Jika pengguna memiliki pengaturan hak akses kustom di database
+        // 1. Jika pengguna memiliki pengaturan hak akses kustom di database, gunakan itu
         if (is_array($this->permissions)) {
             return in_array($permission, $this->permissions);
         }
 
-        // 4. Fallback default permissions berdasarkan peranan (Role)
+        // 2. Super Admin dan Owner secara default memiliki akses ke SEMUA fitur
+        if (in_array($this->role, ['admin', 'owner'])) {
+            return true;
+        }
+
+        // 3. Fallback default permissions berdasarkan peranan (Role)
         return in_array($permission, self::getDefaultPermissionsForRole($this->role ?? ''));
     }
 

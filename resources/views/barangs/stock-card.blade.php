@@ -47,53 +47,25 @@
             </div>
         </div>
 
-        <!-- TAMPILAN FISIK KARTU STOK BIRU (Authentic Cold Storage Blue Paper Stock Card) -->
-        <div class="bg-[#dceaf6] text-slate-900 rounded-2xl border-2 border-[#96bbdc] shadow-md p-6 sm:p-8 font-sans max-w-4xl mx-auto">
-            
-            <!-- Index Abjad Bar (A s/d Z) -->
-            @php
-                $firstLetter = strtoupper(substr($barang->nama_barang, 0, 1));
-                $letters = range('A', 'Z');
-            @endphp
-            <div class="flex items-center justify-between border-b-2 border-[#6092bd] pb-3 mb-4 text-[10px] sm:text-xs font-mono font-bold tracking-wider text-slate-700 overflow-x-auto">
-                @foreach($letters as $char)
-                    <span class="px-1.5 py-0.5 rounded {{ $char === $firstLetter ? 'bg-[#205280] text-white font-black ring-2 ring-[#205280]' : '' }}">
-                        {{ $char }}
-                    </span>
-                @endforeach
-            </div>
+        <!-- Kartu Stok Barang -->
+        <div class="bg-white text-slate-900 rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 font-sans">
 
             <!-- Title & Metadata -->
-            <div class="text-center mb-6">
-                <h1 class="text-xl sm:text-2xl font-black tracking-widest text-[#163e63] uppercase">
-                    KARTU STOCK BARANG
-                </h1>
-                <div class="w-24 h-0.5 bg-[#6092bd] mx-auto mt-1"></div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 text-xs sm:text-sm border-b-2 border-[#6092bd] pb-4 mb-4">
-                <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-slate-700 min-w-24">Jenis Barang</span>
-                    <span class="font-bold text-[#163e63] border-b border-dotted border-slate-600 flex-1 pb-0.5">: {{ $barang->nama_barang }}</span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-4 mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Kartu Stok Barang</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $barang->kode_barang }} &middot; {{ $barang->nama_barang }}</p>
                 </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-slate-700 min-w-24">Kartu No.</span>
-                    <span class="font-mono font-bold text-[#163e63] border-b border-dotted border-slate-600 flex-1 pb-0.5">: {{ $barang->kode_barang }}</span>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-slate-700 min-w-24">Satuan</span>
-                    <span class="font-bold text-[#163e63] border-b border-dotted border-slate-600 flex-1 pb-0.5">: {{ $barang->satuan }}</span>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-slate-700 min-w-24">Lokasi / Rak</span>
-                    <span class="font-bold text-[#163e63] border-b border-dotted border-slate-600 flex-1 pb-0.5">: {{ $barang->lokasi_gudang ?? 'Cold Storage' }} ({{ $barang->kode_rak ?? 'Umum' }})</span>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
+                    <span>Satuan: <strong class="text-slate-900">{{ $barang->satuan }}</strong></span>
+                    <span>Lokasi / Rak: <strong class="text-slate-900">{{ $barang->lokasi_gudang ?? 'Cold Storage' }} ({{ $barang->kode_rak ?? 'Umum' }})</strong></span>
                 </div>
             </div>
 
             <!-- Kartu Ledger Mobile Cards -->
             @php $mobileBalance = $initialBalance; @endphp
             <div class="md:hidden space-y-2.5 text-xs">
-                <div class="p-3.5 rounded-xl bg-[#eaf3fa] border border-[#6092bd] flex items-center justify-between">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
                         <div class="font-bold text-slate-700">SALDO AWAL</div>
                         <div class="text-[11px] font-mono text-slate-500">{{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }}</div>
@@ -110,7 +82,7 @@
                         if (!empty($t->batch?->batch_number)) $mLot .= 'Lot: ' . $t->batch->batch_number;
                         if (!empty($t->batch?->tanggal_kadaluarsa)) $mLot .= ' (ED: ' . \Carbon\Carbon::parse($t->batch->tanggal_kadaluarsa)->format('d/m/Y') . ')';
                     @endphp
-                    <div class="p-3.5 rounded-xl bg-white/90 border border-[#a8c9e4] space-y-2">
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-900">{{ $t->nomor_referensi ?: ($t->type === 'IN' ? 'Barang Masuk' : 'Pengeluaran Produksi') }}</div>

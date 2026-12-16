@@ -33,6 +33,26 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        $role = auth()->user()->role;
+
+        if ($role === 'produksi') {
+            $userId = auth()->id();
+            $myRequests = PermintaanBarang::with(['details.barang', 'qcInspection'])
+                ->where('user_id', $userId)
+                ->orderBy('created_at', 'desc')
+                ->take(8)
+                ->get();
+
+            $produksiKpis = [
+                'pending' => PermintaanBarang::where('user_id', $userId)->where('status', 'pending')->count(),
+                'menunggu_penerimaan' => PermintaanBarang::where('user_id', $userId)->where('status', 'selesai')->where('status_handover', 'delivered')->count(),
+                'menunggu_qc' => PermintaanBarang::where('user_id', $userId)->where('status', 'selesai')->where('status_handover', 'received')->whereDoesntHave('qcInspection')->count(),
+                'qc_selesai' => PermintaanBarang::where('user_id', $userId)->where('status', 'selesai')->where('status_handover', 'received')->has('qcInspection')->count(),
+            ];
+
+            return view('dashboards.produksi', compact('myRequests', 'produksiKpis'));
+        }
+
         // ---------------------------------------------------------------------
         // 1. KPI UTAMA PERSSEDIAAN (Ringkasan Fisik)
         // ---------------------------------------------------------------------
@@ -151,7 +171,13 @@ class DashboardController extends Controller
             $financeCurrentStockValue += (float) $b->stok * ($avgPriceByBarang[$b->id] ?? 0.0);
         }
 
-        return view('dashboard', compact(
+        $viewName = match ($role) {
+            'gudang' => 'dashboards.gudang',
+            'purchasing' => 'dashboards.purchasing',
+            default => 'dashboard',
+        };
+
+        return view($viewName, compact(
             'totalItems',
             'totalStockQty',
             'lowStockCount',

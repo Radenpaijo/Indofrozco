@@ -31,8 +31,10 @@ class NotificationService
 
         Carbon::setLocale('id');
         $notifications = [];
+        $role = auth()->user()->role ?? 'admin';
 
-        // 1. Peringatan Stok Minimum (Low Stock Alert)
+        // 1. Peringatan Stok Minimum (Low Stock Alert) - Admin, Gudang, Purchasing
+        if (in_array($role, ['admin', 'gudang', 'purchasing'])) {
         try {
             $lowStocks = Barang::where('is_active', true)
                 ->whereColumn('stok', '<=', 'stok_minimum')
@@ -60,8 +62,10 @@ class NotificationService
         } catch (\Throwable $e) {
             // Ignore if table not yet migrated
         }
+        }
 
-        // 2. Batch Mendekati / Lewat Kedaluwarsa (Near Expiry < 30 hari atau sudah lewat)
+        // 2. Batch Mendekati / Lewat Kedaluwarsa (Near Expiry < 30 hari atau sudah lewat) - Admin, Gudang
+        if (in_array($role, ['admin', 'gudang'])) {
         try {
             $nearExpiryBatches = InventoryBatch::with('barang')
                 ->whereNotNull('tanggal_kadaluarsa')
@@ -97,8 +101,10 @@ class NotificationService
         } catch (\Throwable $e) {
             // Ignore
         }
+        }
 
-        // 3. Permintaan Barang Produksi Menunggu (Pending Permintaan Barang)
+        // 3. Permintaan Barang Produksi Menunggu (Pending Permintaan Barang) - Admin, Gudang
+        if (in_array($role, ['admin', 'gudang'])) {
         try {
             $pendingPB = PermintaanBarang::with('user')
                 ->where('status', 'pending')
@@ -125,8 +131,10 @@ class NotificationService
         } catch (\Throwable $e) {
             // Ignore
         }
+        }
 
-        // 4. Permintaan Pembelian Menunggu (Pending PR)
+        // 4. Permintaan Pembelian Menunggu (Pending PR) - Admin, Purchasing
+        if (in_array($role, ['admin', 'purchasing'])) {
         try {
             $pendingPR = PermintaanPembelian::with('user')
                 ->where('status', 'pending')
@@ -153,8 +161,10 @@ class NotificationService
         } catch (\Throwable $e) {
             // Ignore
         }
+        }
 
-        // 5. Purchase Order (PO) Dalam Pengiriman
+        // 5. Purchase Order (PO) Dalam Pengiriman - Admin, Gudang, Purchasing
+        if (in_array($role, ['admin', 'gudang', 'purchasing'])) {
         try {
             $activePOs = PurchaseOrder::with('supplier')
                 ->whereIn('status', ['dikirim', 'diterima_sebagian'])
@@ -180,6 +190,44 @@ class NotificationService
             }
         } catch (\Throwable $e) {
             // Ignore
+        }
+        }
+
+        // 6. Tugas Produksi: Menunggu Konfirmasi Terima & Menunggu QC Defrost - Admin, Produksi
+        if (in_array($role, ['admin', 'produksi'])) {
+            try {
+                $prodTasksQuery = PermintaanBarang::where('status', 'selesai')
+                    ->where(function ($q) {
+                        $q->where('status_handover', 'delivered')
+                          ->orWhere(function ($q2) {
+                              $q2->where('status_handover', 'received')->whereDoesntHave('qcInspection');
+                          });
+                    });
+
+                if ($role === 'produksi') {
+                    $prodTasksQuery->where('user_id', auth()->id());
+                }
+
+                foreach ($prodTasksQuery->latest()->take(6)->get() as $pb) {
+                    $isDelivered = $pb->status_handover === 'delivered';
+                    $notifications[] = [
+                        'id' => 'prod-task-' . $pb->id,
+                        'type' => 'warning',
+                        'category' => $isDelivered ? 'Penerimaan Produksi' : 'QC Defrost',
+                        'title' => $pb->no_permintaan,
+                        'message' => $isDelivered
+                            ? 'Barang sudah dirilis gudang • Menunggu konfirmasi terima'
+                            : 'Barang sudah diterima • Menunggu verifikasi QC Defrost',
+                        'url' => route('permintaan-barang.show', $pb->id),
+                        'badge' => $isDelivered ? 'Konfirmasi Terima' : 'Menunggu QC',
+                        'badge_class' => 'bg-amber-50 text-amber-800',
+                        'icon' => 'clipboard',
+                        'time' => $pb->updated_at ? $pb->updated_at->locale('id')->diffForHumans() : 'Baru saja',
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Ignore
+            }
         }
 
         $countsByType = [

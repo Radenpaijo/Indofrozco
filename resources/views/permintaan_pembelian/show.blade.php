@@ -29,7 +29,7 @@
                     <!-- Gudang / Admin Cancel Option -->
                     @if($pr->status === 'pending' && auth()->user()->hasRole(['admin', 'gudang']))
                         <div x-data="{ open: false }">
-                            <button type="button" @click="open = true" class="mt-2 inline-flex items-center px-4 py-2 border border-rose-600 hover:bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl transition-colors">
+                            <button type="button" @click="open = true" class="mt-2 inline-flex items-center px-4 py-2 hover:bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl transition-colors">
                                 Batalkan PR
                             </button>
                             <div x-show="open" x-cloak x-transition.opacity 

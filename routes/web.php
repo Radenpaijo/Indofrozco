@@ -101,11 +101,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/permintaan-barang', [PermintaanBarangController::class, 'index'])->name('permintaan-barang.index');
     Route::get('/permintaan-barang/create', [PermintaanBarangController::class, 'create'])->name('permintaan-barang.create')->middleware('role:admin,produksi');
     Route::post('/permintaan-barang', [PermintaanBarangController::class, 'store'])->name('permintaan-barang.store')->middleware('role:admin,produksi');
+    Route::get('/permintaan-barang/produksi/penerimaan', [PermintaanBarangController::class, 'productionInbox'])->name('permintaan-barang.production-inbox')->middleware('role:admin,produksi');
     Route::get('/permintaan-barang/{permintaan}', [PermintaanBarangController::class, 'show'])->name('permintaan-barang.show');
     Route::get('/permintaan-barang/{permintaan}/print', [PermintaanBarangController::class, 'print'])->name('permintaan-barang.print');
-    Route::post('/permintaan-barang/{permintaan}/approve', [PermintaanBarangController::class, 'approve'])->name('permintaan-barang.approve')->middleware('role:admin,gudang');
-    Route::post('/permintaan-barang/{permintaan}/reject', [PermintaanBarangController::class, 'reject'])->name('permintaan-barang.reject')->middleware('role:admin,gudang');
-    Route::post('/permintaan-barang/{permintaan}/verify-qc', [PermintaanBarangController::class, 'verifyQc'])->name('permintaan-barang.verify-qc')->middleware('role:admin,produksi,gudang');
+    Route::post('/permintaan-barang/{permintaan}/approve', [PermintaanBarangController::class, 'approve'])->name('permintaan-barang.approve')->middleware('role:admin,admin_gudang,gudang');
+    Route::post('/permintaan-barang/{permintaan}/reject', [PermintaanBarangController::class, 'reject'])->name('permintaan-barang.reject')->middleware('role:admin,admin_gudang,gudang');
+    Route::post('/permintaan-barang/{permintaan}/handover', [PermintaanBarangController::class, 'handover'])->name('permintaan-barang.handover')->middleware('role:admin,admin_gudang,gudang');
+    Route::post('/permintaan-barang/{permintaan}/receive', [PermintaanBarangController::class, 'receive'])->name('permintaan-barang.receive')->middleware('role:admin,produksi');
+    Route::post('/permintaan-barang/{permintaan}/verify-qc', [PermintaanBarangController::class, 'verifyQc'])->name('permintaan-barang.verify-qc')->middleware('role:admin,produksi');
 
     // --- PERMINTAAN PEMBELIAN (PR) ---
     Route::get('/permintaan-pembelian', [PermintaanPembelianController::class, 'index'])->name('permintaan-pembelian.index');

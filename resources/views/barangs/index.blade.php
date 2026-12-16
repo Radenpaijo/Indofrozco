@@ -86,7 +86,7 @@
             @forelse($barangs as $index => $barang)
                 <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3 {{ !$barang->is_active ? 'opacity-70 bg-slate-50/50' : '' }}">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-0.5">
+                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 rounded px-2 py-0.5">
                             {{ $barang->kode_barang }}
                         </span>
                         @if(!$barang->is_active)
@@ -185,7 +185,7 @@
                             </x-table.cell>
                             <x-table.cell class="text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end space-x-1.5 sm:space-x-2">
-                                    <a href="{{ route('barangs.stock-card', $barang->id) }}" class="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors border border-blue-200" title="Kartu Stok Biru">
+                                    <a href="{{ route('barangs.stock-card', $barang->id) }}" class="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors" title="Kartu Stok Biru">
                                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>

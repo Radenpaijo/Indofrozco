@@ -52,6 +52,7 @@
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
                 @php
                     $currentStatus = request('status', 'semua');
+                    $currentHandover = request('handover');
                     $baseParams = request()->except(['status', 'page']);
                 @endphp
                 <a href="{{ route('permintaan-barang.index', array_merge($baseParams, ['status' => 'semua'])) }}"
@@ -83,6 +84,28 @@
                     @endif
                 </a>
             </div>
+
+            @if(auth()->user()->hasRole(['admin', 'produksi']))
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-2">
+                    <div class="mb-2 flex items-center justify-between px-1">
+                        <span class="text-[11px] font-semibold text-slate-600">Tugas Produksi</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+                        <a href="{{ route('permintaan-barang.index', array_merge($baseParams, ['handover' => 'menunggu_penerimaan'])) }}"
+                            class="px-3 py-1.5 rounded-lg font-medium transition-all shrink-0 {{ $currentHandover === 'menunggu_penerimaan' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+                            Menunggu Penerimaan ({{ $counts['menunggu_penerimaan'] ?? 0 }})
+                        </a>
+                        <a href="{{ route('permintaan-barang.index', array_merge($baseParams, ['handover' => 'menunggu_qc'])) }}"
+                            class="px-3 py-1.5 rounded-lg font-medium transition-all shrink-0 {{ $currentHandover === 'menunggu_qc' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+                            Menunggu QC ({{ $counts['menunggu_qc'] ?? 0 }})
+                        </a>
+                        <a href="{{ route('permintaan-barang.index', array_merge($baseParams, ['handover' => 'qc_selesai'])) }}"
+                            class="px-3 py-1.5 rounded-lg font-medium transition-all shrink-0 {{ $currentHandover === 'qc_selesai' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200' }}">
+                            QC Selesai ({{ $counts['qc_selesai'] ?? 0 }})
+                        </a>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- 1. Mobile Card View (block sm:hidden) -->
@@ -91,24 +114,34 @@
                 <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
                     <!-- Header Kartu: ID Permintaan di kiri atas, Status di kanan atas -->
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-sm text-slate-900">
+                        <span class="font-mono font-bold text-sm text-slate-900 whitespace-nowrap">
                             {{ $permintaan->no_permintaan }}
                         </span>
-                        @if($permintaan->status === 'pending')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
-                                PENDING
-                            </span>
-                        @elseif($permintaan->status === 'selesai')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                                DISETUJUI
-                            </span>
+                        @if($permintaan->status === 'selesai')
+                            @if($permintaan->status_handover === 'delivered')
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 shrink-0 whitespace-nowrap">
+                                    Konfirmasi Penerimaan
+                                </span>
+                            @elseif(!$permintaan->qcInspection)
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 shrink-0 whitespace-nowrap">
+                                    Menunggu QC
+                                </span>
+                            @elseif($permintaan->qcInspection->status_qc === 'pass')
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-800 shrink-0 whitespace-nowrap">
+                                    Selesai &middot; QC OK
+                                </span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-800 shrink-0 whitespace-nowrap">
+                                    Selesai &middot; QC Ditolak
+                                </span>
+                            @endif
                         @elseif($permintaan->status === 'ditolak')
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-800 border border-rose-200/80">
-                                DITOLAK
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-800 shrink-0 whitespace-nowrap">
+                                Ditolak
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                                {{ strtoupper($permintaan->status) }}
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 shrink-0 whitespace-nowrap">
+                                Pending
                             </span>
                         @endif
                     </div>
@@ -185,39 +218,35 @@
                             <x-table.cell class="text-center">
                                 <div class="flex flex-col items-center gap-1">
                                     @if($permintaan->status === 'pending')
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
-                                            PENDING
-                                        </span>
-                                    @elseif($permintaan->status === 'selesai')
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                                            DISETUJUI
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 whitespace-nowrap">
+                                            Pending
                                         </span>
                                     @elseif($permintaan->status === 'ditolak')
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200/80">
-                                            DITOLAK
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 whitespace-nowrap">
+                                            Ditolak
                                         </span>
-                                    @else
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                                            {{ strtoupper($permintaan->status) }}
-                                        </span>
-                                    @endif
-
-                                    @if($permintaan->status === 'selesai')
-                                        @if($permintaan->qcInspection)
-                                            @if($permintaan->qcInspection->status_qc === 'pass')
-                                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                                                    ✓ Defrost OK ({{ $permintaan->qcInspection->susut_persen }}% susut)
-                                                </span>
-                                            @else
-                                                <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">
-                                                    ✕ Defrost Ditolak
-                                                </span>
-                                            @endif
+                                    @elseif($permintaan->status === 'selesai')
+                                        @if($permintaan->status_handover === 'delivered')
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 whitespace-nowrap">
+                                                Konfirmasi Penerimaan
+                                            </span>
+                                        @elseif(!$permintaan->qcInspection)
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 whitespace-nowrap">
+                                                Menunggu QC Defrost
+                                            </span>
+                                        @elseif($permintaan->qcInspection->status_qc === 'pass')
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 whitespace-nowrap">
+                                                Selesai &middot; QC OK ({{ $permintaan->qcInspection->susut_persen }}%)
+                                            </span>
                                         @else
-                                            <span class="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                                                Perlu QC Defrost
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 whitespace-nowrap">
+                                                Selesai &middot; QC Ditolak
                                             </span>
                                         @endif
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                                            {{ ucfirst($permintaan->status) }}
+                                        </span>
                                     @endif
                                 </div>
                             </x-table.cell>

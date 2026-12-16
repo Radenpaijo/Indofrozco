@@ -37,6 +37,34 @@
             -moz-appearance: textfield !important;
             appearance: textfield !important;
         }
+
+        /* Pastikan Ctrl+P mencetak seluruh konten halaman tanpa terpotong viewport h-screen */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                zoom: 0.88;
+            }
+            header, aside#sidebar-nav, .no-print {
+                display: none !important;
+            }
+            .h-screen {
+                height: auto !important;
+                padding-top: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            main {
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+        }
     </style>
 </head>
 
@@ -104,7 +132,7 @@
                             <h4 class="text-sm font-bold text-slate-900">Notifikasi</h4>
                             @if(($notificationCount ?? 0) > 0)
                                 <span
-                                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+                                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600">
                                     {{ $notificationCount }} belum selesai
                                 </span>
                             @endif

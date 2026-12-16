@@ -162,7 +162,7 @@
                                             <label class="block lg:hidden text-xs font-semibold text-slate-700 mb-1 text-left">
                                                 Diterima
                                             </label>
-                                            <div class="h-11 lg:h-10 flex items-center justify-center px-2 {{ $alreadyReceived > 0 ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-slate-50 border border-slate-200 text-slate-500' }} rounded-xl lg:rounded-lg text-xs font-semibold">
+                                            <div class="h-11 lg:h-10 flex items-center justify-center px-2 {{ $alreadyReceived > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 border border-slate-200 text-slate-500' }} rounded-xl lg:rounded-lg text-xs font-semibold">
                                                 {{ $alreadyReceived }}
                                             </div>
                                         </td>

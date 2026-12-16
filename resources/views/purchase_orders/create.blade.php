@@ -16,7 +16,7 @@
             <!-- If linked to a PR -->
             @if($linkedPR)
                 <input type="hidden" name="pp_id" value="{{ $linkedPR->id }}">
-                <div class="bg-blue-50/70 border border-blue-200 text-blue-900 px-4 py-3 rounded-xl flex items-center justify-between">
+                <div class="bg-blue-50/70 text-blue-900 px-4 py-3 rounded-xl flex items-center justify-between">
                     <div>
                         <span class="text-xs font-bold">Menghubungkan dengan PR: {{ $linkedPR->no_pr }}</span>
                         <p class="text-[11px] text-blue-700 mt-0.5">Dibuat oleh {{ $linkedPR->user->name ?? 'Gudang' }} pada {{ \Carbon\Carbon::parse($linkedPR->tanggal)->format('d F Y') }}</p>

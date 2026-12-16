@@ -30,7 +30,7 @@
                 <div x-data="{ open: false }" class="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 space-y-2.5 transition-all">
                     <!-- Header Kartu: No. Pengeluaran & Tanggal -->
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-0.5">
+                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 rounded px-2 py-0.5">
                             @if($keluar->permintaanBarang)
                                 {{ $keluar->permintaanBarang->no_permintaan }}
                             @else
@@ -47,7 +47,7 @@
                         <h4 class="font-bold text-slate-800 text-sm leading-snug truncate">
                             {{ $keluar->snapshot_nama_barang ?? ($keluar->barang->nama_barang ?? '-') }}
                         </h4>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200/80 shrink-0">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 shrink-0">
                             -{{ $keluar->jumlah }} {{ $keluar->barang->satuan ?? '' }}
                         </span>
                     </div>

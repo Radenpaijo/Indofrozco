@@ -41,15 +41,16 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <span class="px-2.5 py-1 text-xs font-semibold rounded-lg border {{ $permintaan->status === 'ditolak' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($permintaan->status === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
-                        {{ ucfirst($permintaan->status) }}
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold rounded-full {{ $permintaan->status === 'ditolak' ? 'bg-rose-50 text-rose-700' : ($permintaan->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') }}">
+                        Status: {{ ucfirst($permintaan->status) }}
                     </span>
 
-                    @if($permintaan->status === 'pending' && auth()->user()->hasRole(['admin', 'gudang']))
+                    @if($permintaan->status === 'pending' && auth()->user()->hasPermission('permintaan_barang_approve'))
+                        <div class="flex items-center gap-2 sm:pl-3 sm:border-l sm:border-slate-200">
                         <!-- Reject Modal -->
                         <div x-data="{ open: false }">
-                            <button type="button" @click="open = true" class="inline-flex items-center px-3.5 py-2 border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl transition-colors">
+                            <button type="button" @click="open = true" class="h-9 inline-flex items-center px-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition-colors">
                                 Tolak
                             </button>
                             <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="open = false">
@@ -74,7 +75,7 @@
 
                         <!-- Approve Modal -->
                         <div x-data="{ open: false }">
-                            <button type="button" @click="open = true" class="inline-flex items-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors">
+                            <button type="button" @click="open = true" class="h-9 inline-flex items-center px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors">
                                 Setujui &amp; Rilis Stok
                             </button>
                             <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="open = false">
@@ -96,10 +97,93 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
                     @endif
                 </div>
             </div>
         </div>
+
+        <!-- Serah Terima Gudang -> Produksi -->
+        @if($permintaan->status === 'selesai')
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-800">Serah Terima Gudang ke Produksi</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Status penerimaan fisik oleh produksi</p>
+                    </div>
+                    @if($permintaan->status_handover === 'received')
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">
+                            Diterima Produksi
+                        </span>
+                    @elseif($permintaan->status_handover === 'delivered')
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700">
+                            Menunggu Konfirmasi Produksi
+                        </span>
+                    @elseif(auth()->user()->hasRole(['admin', 'produksi']))
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                            Belum Diserahkan
+                        </span>
+                    @endif
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <div>
+                            <span class="block text-slate-500">Penyerahan Gudang</span>
+                            <span class="mt-1 block font-semibold text-slate-800">
+                                {{ $permintaan->handed_over_at ? $permintaan->handed_over_at->format('d/m/Y H:i') . ' WIB' : '-' }}
+                            </span>
+                            <span class="mt-0.5 block text-slate-500">
+                                {{ $permintaan->handedOverBy->name ?? '-' }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="block text-slate-500">Penerimaan Produksi</span>
+                            <span class="mt-1 block font-semibold text-slate-800">
+                                {{ $permintaan->received_at ? $permintaan->received_at->format('d/m/Y H:i') . ' WIB' : '-' }}
+                            </span>
+                            <span class="mt-0.5 block text-slate-500">
+                                {{ $permintaan->receivedBy->name ?? '-' }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="block text-slate-500">Berat Terima Produksi</span>
+                            <span class="mt-1 block text-sm font-bold text-slate-900 font-mono">
+                                {{ $permintaan->berat_terima_produksi !== null ? number_format($permintaan->berat_terima_produksi, 2) . ' Kg' : '-' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    @if($permintaan->status_handover === 'pending' && auth()->user()->hasPermission('permintaan_barang_approve'))
+                        <form method="POST" action="{{ route('permintaan-barang.handover', $permintaan->id) }}" class="pt-4 border-t border-slate-100 flex justify-end">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">
+                                Tandai Sudah Diserahkan Gudang
+                            </button>
+                        </form>
+                    @elseif($permintaan->status_handover === 'delivered' && (auth()->user()->hasRole(['admin', 'produksi']) && (auth()->user()->hasRole('admin') || (int) $permintaan->user_id === (int) auth()->id())))
+                        @if($permintaan->qcInspection)
+                            <form method="POST" action="{{ route('permintaan-barang.receive', $permintaan->id) }}" class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                @csrf
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1.5">Berat Riil Diterima Produksi (Kg)</label>
+                                    <input type="number" step="0.01" name="berat_terima_produksi" required min="0.01"
+                                        value="{{ $permintaan->qcInspection->berat_riil_diterima ?? $permintaan->barangKeluars->sum('jumlah') }}"
+                                        class="h-10 w-full rounded-lg border-slate-200 text-sm font-mono">
+                                </div>
+                                <button type="submit" class="h-10 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">
+                                    Konfirmasi Diterima
+                                </button>
+                            </form>
+                        @else
+                            <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                                Silakan isi <span class="font-semibold text-slate-700">Verifikasi QC Defrost</span> di bawah terlebih dahulu sebelum konfirmasi penerimaan.
+                            </div>
+                        @endif
+                    @endif
+                </div>
+            </div>
+        @endif
 
         <!-- Daftar Item & Alokasi Batch FEFO -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -134,19 +218,23 @@
                                 <div class="font-mono text-[11px] text-slate-500">{{ $detail->barang->kode_barang }}</div>
                             </div>
                             @if($detail->barang->stok >= $detail->jumlah)
-                                <span class="text-[11px] font-medium text-slate-600">Tersedia (Sisa {{ $detail->barang->stok }})</span>
+                                <span class="text-[11px] font-medium text-slate-600">Tersedia @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang'])) (Sisa {{ $detail->barang->stok }}) @endif</span>
                             @else
-                                <span class="text-[11px] font-semibold text-rose-600">Kurang {{ $detail->jumlah - $detail->barang->stok }}</span>
+                                <span class="text-[11px] font-semibold text-rose-600">Kurang @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang'])) {{ $detail->jumlah - $detail->barang->stok }} @endif</span>
                             @endif
                         </div>
 
                         <div class="flex items-center justify-between text-slate-600">
-                            <span>
-                                {{ $detail->barang->lokasi_gudang ?? 'Cold Storage' }}
-                                @if($detail->barang->kode_rak)
-                                    &bull; Rak {{ $detail->barang->kode_rak }}
-                                @endif
-                            </span>
+                            @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang']))
+                                <span>
+                                    {{ $detail->barang->lokasi_gudang ?? 'Cold Storage' }}
+                                    @if($detail->barang->kode_rak)
+                                        &bull; Rak {{ $detail->barang->kode_rak }}
+                                    @endif
+                                </span>
+                            @else
+                                <span>Gudang</span>
+                            @endif
                             <span class="font-bold text-slate-900">{{ $detail->jumlah }} {{ $detail->barang->satuan }}</span>
                         </div>
 
@@ -172,7 +260,9 @@
                         <tr class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                             <th class="py-3 px-5">Kode</th>
                             <th class="py-3 px-5">Nama Barang</th>
-                            <th class="py-3 px-5">Lokasi</th>
+                            @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang']))
+                                <th class="py-3 px-5">Lokasi</th>
+                            @endif
                             <th class="py-3 px-5">Batch Terpilih</th>
                             <th class="py-3 px-5 text-right">Diminta</th>
                             <th class="py-3 px-5 text-right">Status Stok</th>
@@ -199,12 +289,14 @@
                             <tr class="hover:bg-slate-50/60">
                                 <td class="py-3.5 px-5 font-mono text-slate-500 text-xs">{{ $detail->barang->kode_barang }}</td>
                                 <td class="py-3.5 px-5 font-semibold text-slate-900">{{ $detail->barang->nama_barang }}</td>
-                                <td class="py-3.5 px-5 text-xs text-slate-600">
-                                    <span class="text-slate-800 font-medium">{{ $detail->barang->lokasi_gudang ?? 'Cold Storage' }}</span>
-                                    @if($detail->barang->kode_rak)
-                                        <span class="text-slate-400 block mt-0.5 font-mono">Rak {{ $detail->barang->kode_rak }}</span>
-                                    @endif
-                                </td>
+                                @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang']))
+                                    <td class="py-3.5 px-5 text-xs text-slate-600">
+                                        <span class="text-slate-800 font-medium">{{ $detail->barang->lokasi_gudang ?? 'Cold Storage' }}</span>
+                                        @if($detail->barang->kode_rak)
+                                            <span class="text-slate-400 block mt-0.5 font-mono">Rak {{ $detail->barang->kode_rak }}</span>
+                                        @endif
+                                    </td>
+                                @endif
                                 <td class="py-3.5 px-5 text-xs">
                                     @if(!empty($fefoPicks))
                                         <div class="space-y-1">
@@ -225,9 +317,9 @@
                                 <td class="py-3.5 px-5 font-semibold text-slate-900 text-right font-mono">{{ $detail->jumlah }} {{ $detail->barang->satuan }}</td>
                                 <td class="py-3.5 px-5 text-right text-xs">
                                     @if($detail->barang->stok >= $detail->jumlah)
-                                        <span class="text-slate-600">Tersedia <span class="text-slate-400">(Sisa {{ $detail->barang->stok }})</span></span>
+                                        <span class="text-slate-600">Tersedia @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang'])) <span class="text-slate-400">(Sisa {{ $detail->barang->stok }})</span> @endif</span>
                                     @else
-                                        <span class="font-semibold text-rose-600">Kurang {{ $detail->jumlah - $detail->barang->stok }}</span>
+                                        <span class="font-semibold text-rose-600">Kurang @if(auth()->user()->hasRole(['admin', 'admin_gudang', 'gudang'])) {{ $detail->jumlah - $detail->barang->stok }} @endif</span>
                                     @endif
                                 </td>
                             </tr>
@@ -263,7 +355,7 @@
                                 Lolos Defrost (Pass)
                             </span>
                         @else
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700">
                                 Ditolak / Retur (Fail)
                             </span>
                         @endif
@@ -326,7 +418,7 @@
                         @endif
                     </div>
                 </div>
-            @else
+            @elseif(auth()->user()->hasRole(['admin', 'produksi']))
                 <!-- Form Verifikasi QC Defrost & Timbangan Terima -->
                 <div class="bg-white rounded-xl border border-slate-200 overflow-hidden" x-data="{
                     beratKeluar: {{ $totalBeratKeluar }},
@@ -346,7 +438,7 @@
                             <h3 class="text-sm font-semibold text-slate-800">Verifikasi QC Defrost &amp; Serah Terima Produksi</h3>
                             <span class="text-[11px] font-mono text-slate-400">FRM.JFD.01.10 Rev. 0</span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700">
                             Menunggu Verifikasi Produksi
                         </span>
                     </div>
@@ -451,55 +543,6 @@
                     </form>
                 </div>
             @endif
-        @endif
-
-        <!-- Log Mutasi Keluar Terkait -->
-        @if($permintaan->barangKeluars->isNotEmpty())
-            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                <div class="px-5 py-3.5 border-b border-slate-100">
-                    <h3 class="text-sm font-semibold text-slate-800">Log Mutasi Keluar</h3>
-                </div>
-
-                <!-- Mobile View -->
-                <div class="md:hidden divide-y divide-slate-100">
-                    @foreach($permintaan->barangKeluars as $keluar)
-                        <div class="p-4 space-y-1 text-xs">
-                            <div class="flex items-start justify-between gap-2">
-                                <span class="font-semibold text-slate-900">{{ $keluar->snapshot_nama_barang ?? ($keluar->barang->nama_barang ?? '-') }}</span>
-                                <span class="font-mono font-semibold text-slate-800 shrink-0">-{{ $keluar->jumlah }} {{ $keluar->barang->satuan ?? '' }}</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span>Oleh {{ $keluar->user->name ?? '-' }}</span>
-                                <span>{{ \Carbon\Carbon::parse($keluar->tanggal)->format('d M Y H:i') }}</span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                <!-- Desktop Table -->
-                <div class="hidden md:block overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                <th class="py-3 px-5">Barang</th>
-                                <th class="py-3 px-5 text-right">Jumlah Keluar</th>
-                                <th class="py-3 px-5">Diserahkan Oleh</th>
-                                <th class="py-3 px-5 text-right">Tanggal Penyerahan</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @foreach($permintaan->barangKeluars as $keluar)
-                                <tr class="hover:bg-slate-50/60">
-                                    <td class="py-3.5 px-5 font-medium text-slate-900">{{ $keluar->snapshot_nama_barang ?? ($keluar->barang->nama_barang ?? '-') }}</td>
-                                    <td class="py-3.5 px-5 font-mono font-semibold text-slate-800 text-right">-{{ $keluar->jumlah }} {{ $keluar->barang->satuan ?? '' }}</td>
-                                    <td class="py-3.5 px-5 text-slate-600 text-xs">{{ $keluar->user->name ?? '-' }}</td>
-                                    <td class="py-3.5 px-5 text-slate-500 text-xs text-right">{{ \Carbon\Carbon::parse($keluar->tanggal)->format('d F Y, H:i') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         @endif
 
     </div>

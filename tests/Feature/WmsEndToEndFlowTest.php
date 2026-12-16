@@ -272,6 +272,18 @@ class WmsEndToEndFlowTest extends TestCase
             'permintaan_id' => $reqProduksi->id,
         ]);
 
+        // --- STEP 4B: SERAH TERIMA GUDANG -> PRODUKSI (otomatis delivered saat approve) ---
+        $this->assertEquals('delivered', $reqProduksi->fresh()->status_handover);
+
+        $this->actingAs($this->produksi);
+        $responseReceive = $this->post(route('permintaan-barang.receive', $reqProduksi->id), [
+            'berat_terima_produksi' => 30,
+            'catatan' => 'Barang diterima lengkap oleh Produksi',
+        ]);
+        $responseReceive->assertSessionHas('success');
+        $this->assertEquals('received', $reqProduksi->fresh()->status_handover);
+        $this->assertEquals(30, (float) $reqProduksi->fresh()->berat_terima_produksi);
+
         // --- STEP 5: MUTASI STOK ANTAR LOKASI RAK (RAK A -> RAK B) ---
         $this->actingAs($this->gudang);
         $responseMutasi = $this->post(route('stock-mutations.store'), [

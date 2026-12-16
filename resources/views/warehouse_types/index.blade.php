@@ -97,7 +97,7 @@
                             </x-table.cell>
                             <x-table.cell class="text-right">
                                 <div class="flex items-center justify-end space-x-2">
-                                    <a href="{{ route('warehouse-types.edit', $type) }}" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-md transition-colors border border-slate-300" title="Edit">
+                                    <a href="{{ route('warehouse-types.edit', $type) }}" class="h-8 w-8 inline-flex items-center justify-center text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors" title="Edit">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
@@ -123,7 +123,7 @@
                 <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <span class="inline-block px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded">
+                            <span class="inline-block px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 rounded">
                                 {{ $type->code }}
                             </span>
                             <h3 class="font-bold text-slate-900 text-sm mt-1 truncate">
@@ -132,7 +132,7 @@
                         </div>
                         <div>
                             @if ($type->status === 'active')
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">
                                     Aktif
                                 </span>
                             @else
@@ -155,7 +155,7 @@
                     @endif
 
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                        <a href="{{ route('warehouse-types.edit', $type) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors">
+                        <a href="{{ route('warehouse-types.edit', $type) }}" class="h-8 inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
                             <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>

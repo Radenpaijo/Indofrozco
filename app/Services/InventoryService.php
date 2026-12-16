@@ -201,7 +201,7 @@ class InventoryService
                     ->orderBy('id')
                     ->get();
 
-                $availableAtSource = (float) $sourceBatches->sum('stok');
+                $availableAtSource = (float) $sourceBatches->sum('stok_sekarang');
                 if ($availableAtSource < $qty) {
                     throw new Exception("Stok di lokasi asal tidak cukup untuk dimutasi. Tersedia {$availableAtSource}, diminta {$qty}.");
                 }
@@ -212,7 +212,7 @@ class InventoryService
                     break;
                 }
 
-                $moved = min((float) $sourceBatch->stok, $remainingToMove);
+                $moved = min((float) $sourceBatch->stok_sekarang, $remainingToMove);
                 $sourceBatch->decrement('stok', $moved);
                 $sourceBatch->refresh();
                 if ((float) $sourceBatch->stok <= 0) {

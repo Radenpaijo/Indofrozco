@@ -39,12 +39,9 @@
                                     </td>
                                     <td class="p-0 sm:py-3.5 sm:px-4 sm:border-r sm:border-slate-200">
                                         <label class="block sm:hidden text-xs font-semibold text-slate-700 mb-1">Barang <span class="text-rose-500 font-bold">*</span></label>
-                                        <select name="items[0][barang_id]" required class="h-11 sm:h-10 w-full rounded-xl sm:rounded-lg border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500" autofocus>
-                                            <option value="">-- Pilih Barang --</option>
-                                            @foreach($barangs as $barang)
-                                                <option value="{{ $barang->id }}">{{ $barang->kode_barang }} - {{ $barang->nama_barang }} ({{ $barang->lokasi_gudang }}{{ $barang->kode_rak ? ' • ' . $barang->kode_rak : '' }} | Stok: {{ $barang->stok }} {{ $barang->satuan }})</option>
-                                            @endforeach
-                                        </select>
+                                        <input type="text" list="barang-options-list" placeholder="Ketik kode / nama barang..." required autocomplete="off"
+                                            class="barang-search-input h-11 sm:h-10 w-full rounded-xl sm:rounded-lg border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500" autofocus>
+                                        <input type="hidden" name="items[0][barang_id]" class="barang-id-hidden">
                                     </td>
                                     <td class="p-0 sm:py-3.5 sm:px-4 sm:border-r sm:border-slate-200">
                                         <label class="block sm:hidden text-xs font-semibold text-slate-700 mb-1">Jumlah Diminta <span class="text-rose-500 font-bold">*</span></label>
@@ -63,6 +60,11 @@
                     </div>
 
                     <div class="mt-3">
+                        <datalist id="barang-options-list">
+                            @foreach($barangs as $barang)
+                                <option value="{{ $barang->kode_barang }} - {{ $barang->nama_barang }} ({{ $barang->satuan }})"></option>
+                            @endforeach
+                        </datalist>
                         <button type="button" id="add-row-btn" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 transition py-1">
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -101,13 +103,58 @@
                     if (badge) {
                         badge.textContent = `Item #${index + 1}`;
                     }
-                    const select = row.querySelector('select');
-                    if (select) select.name = `items[${index}][barang_id]`;
-                    const input = row.querySelector('input');
-                    if (input) input.name = `items[${index}][jumlah]`;
+                    const hiddenInput = row.querySelector('.barang-id-hidden');
+                    if (hiddenInput) hiddenInput.name = `items[${index}][barang_id]`;
+                    const qtyInput = row.querySelector('input[type="number"]');
+                    if (qtyInput) qtyInput.name = `items[${index}][jumlah]`;
                 });
                 rowIndex = rows.length;
             }
+
+            const barangMap = {
+                @foreach($barangs as $barang)
+                    @json($barang->kode_barang . ' - ' . $barang->nama_barang . ' (' . $barang->satuan . ')'): {{ $barang->id }},
+                @endforeach
+            };
+
+            function bindBarangSearch(row) {
+                const searchInput = row.querySelector('.barang-search-input');
+                const hiddenId = row.querySelector('.barang-id-hidden');
+                if (!searchInput || !hiddenId) return;
+
+                const syncId = () => {
+                    const id = barangMap[searchInput.value.trim()] || '';
+                    hiddenId.value = id;
+                    searchInput.setCustomValidity(id ? '' : 'Pilih barang yang valid dari daftar.');
+                };
+
+                searchInput.addEventListener('input', syncId);
+                searchInput.addEventListener('change', syncId);
+            }
+
+            document.querySelectorAll('.item-row').forEach(bindBarangSearch);
+
+            form.addEventListener('submit', function() {
+                const rows = Array.from(document.querySelectorAll('.item-row'));
+                if (rows.length > 1) {
+                    rows.forEach(row => {
+                        const searchInput = row.querySelector('.barang-search-input');
+                        const qtyInput = row.querySelector('input[type="number"]');
+                        if (searchInput && qtyInput && !searchInput.value.trim() && !qtyInput.value.trim() && document.querySelectorAll('.item-row').length > 1) {
+                            row.remove();
+                        }
+                    });
+                    reindexRows();
+                }
+
+                document.querySelectorAll('.item-row').forEach(row => {
+                    const searchInput = row.querySelector('.barang-search-input');
+                    const hiddenId = row.querySelector('.barang-id-hidden');
+                    if (searchInput && hiddenId && !hiddenId.value) {
+                        hiddenId.value = barangMap[searchInput.value.trim()] || '';
+                    }
+                });
+            });
 
             function addNewRow(focusFirst = true) {
                 const firstRow = document.querySelector('.item-row');
@@ -115,18 +162,24 @@
 
                 const newRow = firstRow.cloneNode(true);
                 
-                const select = newRow.querySelector('select');
-                select.value = '';
+                const searchInput = newRow.querySelector('.barang-search-input');
+                if (searchInput) {
+                    searchInput.value = '';
+                    searchInput.setCustomValidity('');
+                }
+                const hiddenId = newRow.querySelector('.barang-id-hidden');
+                if (hiddenId) hiddenId.value = '';
 
-                const input = newRow.querySelector('input');
-                input.value = '';
+                const qtyInput = newRow.querySelector('input[type="number"]');
+                if (qtyInput) qtyInput.value = '';
 
                 tbody.appendChild(newRow);
-                registerDeleteBtn(newRow.querySelector('.remove-row-btn'));
+                bindBarangSearch(newRow);
+                newRow.querySelectorAll('.remove-row-btn').forEach(registerDeleteBtn);
                 reindexRows();
 
-                if (focusFirst) {
-                    setTimeout(() => select.focus(), 20);
+                if (focusFirst && searchInput) {
+                    setTimeout(() => searchInput.focus(), 20);
                 }
             }
 
@@ -216,6 +269,16 @@
                     }
 
                     const row = target.closest('.item-row');
+                    if (row && target.classList.contains('barang-search-input')) {
+                        e.preventDefault();
+                        const qtyInput = row.querySelector('input[type="number"]');
+                        if (qtyInput) {
+                            qtyInput.focus();
+                            if (qtyInput.select) qtyInput.select();
+                        }
+                        return;
+                    }
+
                     const isQtyField = target.matches('input[type="number"]') || (target.name && target.name.includes('[jumlah]'));
 
                     if (row && isQtyField) {

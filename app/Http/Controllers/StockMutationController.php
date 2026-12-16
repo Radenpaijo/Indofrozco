@@ -58,6 +58,24 @@ class StockMutationController extends Controller
                     $batchId = $item['batch_id'] ?? null;
                     $qty = (float)$item['jumlah'];
 
+                    $tujuan = Location::with('warehouse')->findOrFail($item['lokasi_tujuan_id']);
+                    if ($tujuan->sisa_kapasitas !== null && $qty > $tujuan->sisa_kapasitas) {
+                        $rekomendasi = Location::with('warehouse')
+                            ->where('status', 'active')
+                            ->whereNotIn('id', [$item['lokasi_asal_id'], $item['lokasi_tujuan_id']])
+                            ->get()
+                            ->filter(fn ($loc) => $loc->sisa_kapasitas === null || $loc->sisa_kapasitas >= $qty)
+                            ->take(3)
+                            ->map(fn ($loc) => $loc->code . ' - ' . $loc->name . ($loc->sisa_kapasitas !== null ? ' (Sisa: ' . number_format($loc->sisa_kapasitas) . ' ' . $loc->satuan_label . ')' : ' (Tanpa Batas)'))
+                            ->implode(', ');
+
+                        $pesan = "Kapasitas rak tujuan ({$tujuan->code} - {$tujuan->name}) tidak mencukupi. Sisa kapasitas: " . number_format($tujuan->sisa_kapasitas) . " {$tujuan->satuan_label}, jumlah dipindah: " . number_format($qty) . ".";
+                        if ($rekomendasi) {
+                            $pesan .= " Rekomendasi rak yang muat: {$rekomendasi}.";
+                        }
+                        throw new \Exception($pesan);
+                    }
+
                 if ($batchId) {
                     $batch = InventoryBatch::findOrFail($batchId);
                     if ($batch->barang_id !== $barang->id) {
@@ -70,7 +88,7 @@ class StockMutationController extends Controller
                     $stockAtSource = (float) InventoryBatch::where('barang_id', $barang->id)
                         ->where('location_id', $item['lokasi_asal_id'])
                         ->where('status', 'active')
-                        ->sum('stok');
+                        ->sum('stok_sekarang');
                     if ($stockAtSource < $qty) {
                         throw new \Exception("Stok di lokasi asal tidak mencukupi. Tersedia {$stockAtSource}, diminta {$qty}.");
                     }

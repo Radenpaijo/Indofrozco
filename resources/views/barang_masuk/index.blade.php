@@ -30,7 +30,7 @@
                 <div x-data="{ open: false }" class="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 space-y-2.5 transition-all">
                     <!-- Header Kartu: No. Masuk & Tanggal -->
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-0.5">
+                        <span class="font-mono font-semibold text-xs text-slate-700">
                             {{ $masuk->no_masuk }}
                         </span>
                         <span class="text-[11px] text-slate-500 font-medium">
@@ -45,18 +45,18 @@
                                 {{ $masuk->snapshot_nama_barang ?? ($masuk->barang->nama_barang ?? '-') }}
                             </h4>
                             @if($masuk->batch_number || $masuk->tanggal_kadaluarsa)
-                                <div class="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-slate-500">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] font-mono text-slate-500">
                                     @if($masuk->batch_number)
-                                        <span class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-700">Lot: {{ $masuk->batch_number }}</span>
+                                        <span>Lot: {{ $masuk->batch_number }}</span>
                                     @endif
                                     @if($masuk->tanggal_kadaluarsa)
-                                        <span class="text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">ED: {{ \Carbon\Carbon::parse($masuk->tanggal_kadaluarsa)->format('d/m/Y') }}</span>
+                                        <span>&middot; ED: {{ \Carbon\Carbon::parse($masuk->tanggal_kadaluarsa)->format('d/m/Y') }}</span>
                                     @endif
                                 </div>
                             @endif
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <span class="text-sm font-bold text-slate-900 font-mono">
                                 +{{ $masuk->jumlah }} {{ $masuk->barang->unit->name ?? $masuk->barang->satuan ?? '' }}
                             </span>
                             @if($masuk->jumlah_pack)
@@ -158,7 +158,7 @@
                     @forelse($barangMasuks as $masuk)
                         <x-table.row>
                             <x-table.cell class="whitespace-nowrap">
-                                <span class="font-mono font-bold text-indigo-600 text-xs">{{ $masuk->no_masuk }}</span>
+                                <span class="font-mono font-semibold text-slate-700 text-xs">{{ $masuk->no_masuk }}</span>
                             </x-table.cell>
                             <x-table.cell class="text-slate-900 font-semibold text-xs whitespace-nowrap">
                                 {{ $masuk->no_surat_jalan }}
@@ -182,25 +182,25 @@
                                     <div class="text-slate-400 italic">-</div>
                                 @endif
                                 @if($masuk->tanggal_kadaluarsa)
-                                    <div class="text-[11px] text-amber-700 font-semibold">ED: {{ \Carbon\Carbon::parse($masuk->tanggal_kadaluarsa)->format('d/m/Y') }}</div>
+                                    <div class="text-[11px] text-slate-500 font-normal">ED: {{ \Carbon\Carbon::parse($masuk->tanggal_kadaluarsa)->format('d/m/Y') }}</div>
                                 @endif
                             </x-table.cell>
                             <x-table.cell class="whitespace-nowrap">
                                 @if($masuk->qcInspection)
                                     @if($masuk->qcInspection->status_qc === 'pass')
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                            ✓ Lolos QC
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                                            Lolos QC
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                            ✕ Ditolak
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700">
+                                            Ditolak
                                         </span>
                                     @endif
                                 @else
                                     <span class="text-slate-400 text-xs">-</span>
                                 @endif
                             </x-table.cell>
-                            <x-table.cell class="font-bold text-emerald-600 text-xs sm:text-sm text-right sm:text-left whitespace-nowrap">
+                            <x-table.cell class="font-bold text-slate-900 font-mono text-xs sm:text-sm text-right sm:text-left whitespace-nowrap">
                                 <div>+{{ $masuk->jumlah }} {{ $masuk->barang->unit->name ?? $masuk->barang->satuan ?? '' }}</div>
                                 @if($masuk->jumlah_pack)
                                     <div class="text-[11px] text-slate-500 font-normal">({{ $masuk->jumlah_pack }} Pack)</div>

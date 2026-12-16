@@ -66,7 +66,7 @@
                                 <div class="font-bold text-slate-800 text-xs truncate flex items-center gap-1.5">
                                     <span>{{ $user->name }}</span>
                                     @if(auth()->id() === $user->id)
-                                        <span class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1">Anda</span>
+                                        <span class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 rounded px-1">Anda</span>
                                     @endif
                                 </div>
                                 <div class="text-[11px] text-slate-500 font-mono truncate">{{ $user->email }}</div>

@@ -51,11 +51,11 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200/70">
-                            <div class="p-2 rounded-lg bg-rose-50/60 border border-rose-200/60">
+                            <div class="p-2 rounded-lg bg-rose-50/60">
                                 <span class="text-[10px] font-semibold uppercase text-rose-500 block">Rak Asal</span>
                                 <span class="font-bold text-rose-800 font-mono">{{ $d->lokasiAsal->code ?? '-' }}</span>
                             </div>
-                            <div class="p-2 rounded-lg bg-emerald-50/60 border border-emerald-200/60">
+                            <div class="p-2 rounded-lg bg-emerald-50/60">
                                 <span class="text-[10px] font-semibold uppercase text-emerald-500 block">Rak Tujuan</span>
                                 <span class="font-bold text-emerald-800 font-mono">{{ $d->lokasiTujuan->code ?? '-' }}</span>
                             </div>
